@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Serving — Hospitality Surplus & Kitchen Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F8F7F4',
+            surface: '#FFFFFF',
+            ink: {
+              950: '#0C1310',
+              900: '#14201B',
+              700: '#33413B',
+              500: '#63706A',
+              300: '#CBD2CE'
+            },
+            pine: {
+              950: '#09140F',
+              900: '#0F221A',
+              800: '#173327',
+              700: '#1E4434',
+              600: '#275944'
+            },
+            sage: {
+              50: '#F0F7F3',
+              100: '#DCECE3',
+              200: '#BCE0CC',
+              700: '#15603E',
+              800: '#114B31',
+              900: '#0C3824'
+            }
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #F8F7F4;
+      color: #0C1310;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Scroll Reveal Animations */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(24px) scale(0.99);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Card Image Zoom & Polish */
+    .product-card {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 38px -12px rgba(12, 19, 16, 0.10);
+    }
+    .product-card:hover .product-img {
+      transform: scale(1.06);
+    }
+    .product-img {
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Slide-Over Drawer Animation */
+    .drawer-enter {
+      animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C5C2B8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #96938A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-ink-950 selection:bg-pine-900 selection:text-white">
+
+  <!-- TOP STICKY NAVIGATION BAR (Inspired by Modern B2B Marketplaces like Choco & Rekki) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-black/[0.08] transition-all">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center space-x-6">
+        <button onclick="App.navigate('marketplace')" class="flex items-center space-x-3 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-pine-900 flex items-center justify-center text-emerald-300 font-serif italic text-xl shadow-sm group-hover:bg-pine-800 transition">
+            S
+          </div>
+          <div>
+            <span class="font-serif text-2xl tracking-tight text-ink-950 leading-none block">Second Serving</span>
+            <span class="font-mono text-[10px] uppercase tracking-widest text-ink-500 block mt-0.5">Hospitality Surplus Exchange</span>
+          </div>
+        </button>
+
+        <!-- Primary Navigation Links (Clean, No Numbering) -->
+        <nav id="TopNav" class="hidden md:flex items-center space-x-1 bg-[#F2F0EC] p-1 rounded-xl border border-black/[0.05]">
+          <!-- Populated dynamically -->
+        </nav>
+      </div>
+
+      <!-- Right Controls: Live Savings Pill, Quick Test & Active Account Switcher -->
+      <div class="flex items-center space-x-3">
+        <div id="HeaderSavingsPill" class="hidden xl:flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-sage-100 border border-sage-200 text-sage-900 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span id="HeaderImpactText" class="font-mono">₹18,450 buyer savings live</span>
+        </div>
+
+        <button
+          onclick="App.executeLiveE2ESimulation()"
+          title="Simulate end-to-end flow: Forecast -> Verify -> List -> Order -> Complete"
+          class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-pine-900/5 hover:bg-pine-900/10 border border-pine-900/15 text-pine-900 text-xs font-semibold transition"
+        >
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-700"></i>
+          <span>Simulate Live Deal</span>
+        </button>
+
+        <!-- Active Business / Role Switcher -->
+        <div class="flex items-center space-x-2 bg-pine-950 text-white pl-3 pr-2 py-1.5 rounded-xl border border-pine-800 shadow-sm">
+          <span id="ActiveRoleBadge" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            HOTEL
+          </span>
+          <select
+            id="QuickRoleSelect"
+            onchange="App.switchAccount(this.value)"
+            class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer max-w-[190px] sm:max-w-[230px] truncate pr-1"
+          >
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div id="MobileNav" class="md:hidden flex items-center space-x-1 px-4 py-2 bg-[#F2F0EC] border-t border-black/[0.06] overflow-x-auto">
+      <!-- Populated dynamically -->
+    </div>
+  </header>
+
+  <!-- MAIN SCROLLABLE WEBSITE VIEWPORT -->
+  <main id="MainViewport" class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 py-8">
+    <!-- Populated dynamically -->
+  </main>
+
+  <!-- EDITORIAL FOOTER -->
+  <footer class="border-t border-black/[0.08] bg-white mt-16">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-500">
+      <div class="flex items-center space-x-3">
+        <span class="font-serif text-lg text-ink-950">Second Serving</span>
+        <span>•</span>
+        <span>Commercial Kitchen Surplus Intelligence &amp; Verified B2B Redistribution</span>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button onclick="App.openAuditModal()" class="hover:text-ink-950 underline underline-offset-4 transition">
+          View Food Safety &amp; Audit Ledger
+        </button>
+        <button onclick="App.resetDatabase()" class="hover:text-amber-700 underline underline-offset-4 transition">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SLIDE-OVER INSPECTOR DRAWER -->
+  <div id="DrawerBackdrop" onclick="if(event.target === this) App.closeDrawer()" class="fixed inset-0 bg-ink-950/45 backdrop-blur-[2px] z-40 hidden justify-end">
+    <div id="DrawerContent" class="w-full max-w-xl bg-white h-full shadow-2xl border-l border-black/10 flex flex-col justify-between overflow-y-auto drawer-enter">
+      <!-- Dynamic Drawer Content -->
+    </div>
+  </div>
+
+  <!-- MODAL DIALOG -->
+  <div id="ModalBackdrop" onclick="if(event.target === this) App.closeModal()" class="fixed inset-0 bg-ink-950/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div id="ModalContent" class="bg-white border border-black/10 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <!-- Dynamic Modal Content -->
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="ToastContainer" class="fixed bottom-5 right-5 z-50 space-y-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. CURATED CULINARY STOCK PHOTOS + GEMINI LIVE AI IMAGE GENERATOR
+     *************************************************************************/
+    const REF_TODAY = '2026-11-15';
+    const apiKey = ""; // Canvas runtime injects key automatically for Gemini API calls
+
+    // High-reliability, realistic commercial food photography URLs
+    const STOCK_PHOTO_LIBRARY = {
+      tomato: 'https://images.pexels.com/photos/533280/pexels-photo-533280.jpeg?auto=compress&cs=tinysrgb&w=800',
+      onion: 'https://images.pexels.com/photos/4197447/pexels-photo-4197447.jpeg?auto=compress&cs=tinysrgb&w=800',
+      cream: 'https://images.pexels.com/photos/248412/pexels-photo-248412.jpeg?auto=compress&cs=tinysrgb&w=800',
+      butter: 'https://images.pexels.com/photos/3821250/pexels-photo-3821250.jpeg?auto=compress&cs=tinysrgb&w=800',
+      banana: 'https://images.pexels.com/photos/2872755/pexels-photo-2872755.jpeg?auto=compress&cs=tinysrgb&w=800',
+      chicken: 'https://images.pexels.com/photos/616354/pexels-photo-616354.jpeg?auto=compress&cs=tinysrgb&w=800',
+      prawn: 'https://images.pexels.com/photos/566345/pexels-photo-566345.jpeg?auto=compress&cs=tinysrgb&w=800',
+      salmon: 'https://images.pexels.com/photos/3296279/pexels-photo-3296279.jpeg?auto=compress&cs=tinysrgb&w=800',
+      chocolate: 'https://images.pexels.com/photos/65882/chocolate-dark-coffee-confiserie-65882.jpeg?auto=compress&cs=tinysrgb&w=800',
+      carrot: 'https://images.pexels.com/photos/143133/pexels-photo-143133.jpeg?auto=compress&cs=tinysrgb&w=800',
+      cheese: 'https://images.pexels.com/photos/821365/pexels-photo-821365.jpeg?auto=compress&cs=tinysrgb&w=800',
+      potato: 'https://images.pexels.com/photos/144248/potatoes-vegetables-erdfrucht-bio-144248.jpeg?auto=compress&cs=tinysrgb&w=800',
+      defaultProduce: 'https://images.pexels.com/photos/1435904/pexels-photo-1435904.jpeg?auto=compress&cs=tinysrgb&w=800'
+    };
+
+    const Utils = {
+      resolvePhoto(itemName = '', category = '', explicitUrl = '') {
+        if (explicitUrl && (explicitUrl.startsWith('data:image') || explicitUrl.includes('pexels.com') || explicitUrl.includes('unsplash.com'))) {
+          return explicitUrl;
+        }
+        const lower = (itemName + ' ' + category).toLowerCase();
+        if (lower.includes('tomato')) return STOCK_PHOTO_LIBRARY.tomato;
+        if (lower.includes('onion') || lower.includes('shallot')) return STOCK_PHOTO_LIBRARY.onion;
+        if (lower.includes('cream') || lower.includes('milk')) return STOCK_PHOTO_LIBRARY.cream;
+        if (lower.includes('butter')) return STOCK_PHOTO_LIBRARY.butter;
+        if (lower.includes('banana') || lower.includes('plantain')) return STOCK_PHOTO_LIBRARY.banana;
+        if (lower.includes('chicken') || lower.includes('poultry')) return STOCK_PHOTO_LIBRARY.chicken;
+        if (lower.includes('prawn') || lower.includes('shrimp') || lower.includes('seafood')) return STOCK_PHOTO_LIBRARY.prawn;
+        if (lower.includes('salmon') || lower.includes('fish')) return STOCK_PHOTO_LIBRARY.salmon;
+        if (lower.includes('chocolate') || lower.includes('couverture') || lower.includes('cocoa')) return STOCK_PHOTO_LIBRARY.chocolate;
+        if (lower.includes('carrot')) return STOCK_PHOTO_LIBRARY.carrot;
+        if (lower.includes('mascarpone') || lower.includes('cheese') || lower.includes('paneer')) return STOCK_PHOTO_LIBRARY.cheese;
+        if (lower.includes('potato')) return STOCK_PHOTO_LIBRARY.potato;
+        return STOCK_PHOTO_LIBRARY.defaultProduce;
+      },
+
+      // Generates a realistic commercial kitchen crate photo via Gemini 3.1 Flash Lite Image API
+      async generateAIStockPhoto(itemName, category = 'Produce', storage = 'Commercial Kitchen Crate') {
+        const prompt = `Realistic documentary photograph of bulk ${itemName} (${category}) stored in clean commercial hotel kitchen crates, ${storage}, natural indoor culinary lighting, authentic wholesale food market photography, no text, no watermarks, high detail.`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        };
+
+        const delays = [1000, 2000, 4000];
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error('Image API status ' + response.status);
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (part && part.inlineData && part.inlineData.data) {
+              const mime = part.inlineData.mimeType || 'image/png';
+              return `data:${mime};base64,${part.inlineData.data}`;
+            }
+            break;
+          } catch (err) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+            }
+          }
+        }
+        return null;
+      },
+
+      fallbackImgDataUri(itemName = 'Kitchen Batch') {
+        const safeName = String(itemName).slice(0, 26).replace(/[<>&"']/g, '');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#173327"/>
+          <circle cx="480" cy="80" r="180" fill="#1E4434" opacity="0.6"/>
+          <text x="44" y="190" fill="#FFFFFF" font-family="Georgia, serif" font-size="34">${safeName}</text>
+          <text x="44" y="230" fill="#A7F3D0" font-family="monospace" font-size="14">VERIFIED COMMERCIAL HOTEL STOCK</text>
+        </svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+      },
+
+      daysBetween(dateStr1, dateStr2) {
+        const d1 = new Date(dateStr1 + 'T00:00:00Z');
+        const d2 = new Date(dateStr2 + 'T00:00:00Z');
+        return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      },
+      daysUntil(expiryDateStr) {
+        return this.daysBetween(REF_TODAY, expiryDateStr);
+      },
+      addDays(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + Number(days));
+        return d.toISOString().split('T')[0];
+      },
+      formatNum(n, decimals = 1) {
+        const num = Number(n);
+        if (isNaN(num)) return '0';
+        return Number.isInteger(num) ? num.toString() : num.toFixed(decimals);
+      },
+      formatINR(amount) {
+        const num = Math.round(Number(amount) || 0);
+        return '₹' + num.toLocaleString('en-IN');
+      },
+      haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return +(R * c).toFixed(1);
+      },
+      uid(prefix = 'ID') {
+        return `${prefix}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+      },
+      escape(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    };
+
+    /*************************************************************************
+     * 2. SCROLL REVEAL OBSERVER (SMOOTH SCROLL ANIMATIONS)
+     *************************************************************************/
+    const ScrollAnimator = {
+      observer: null,
+      refresh() {
+        if (this.observer) this.observer.disconnect();
+        this.observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              this.observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach((el, idx) => {
+          el.style.transitionDelay = `${Math.min(idx * 45, 260)}ms`;
+          this.observer.observe(el);
+        });
+      }
+    };
+
+    /*************************************************************************
+     * 3. SEED DATABASE (COHERENT QUANTITIES, REAL COSTING & WORKFLOW STATES)
+     *************************************************************************/
+    function createInitialDatabase() {
+      return {
+        meta: {
+          version: '7.0.0',
+          referenceDate: REF_TODAY
+        },
+        businesses: [
+          {
+            id: 'BIZ-H1',
+            name: 'The Grand Coromandel Hotel',
+            type: 'HOTEL',
+            subType: '5-Star Luxury & Banquet Hotel',
+            city: 'Nungambakkam, Chennai',
+            lat: 13.0604,
+            lng: 80.2496,
+            contactPerson: 'Chef Arjun Mehta',
+            phone: '+91 44 2827 2827',
+            categories: ['Produce', 'Dairy & Eggs', 'Meat & Poultry', 'Dry Goods', 'Bakery & Pastry', 'Seafood'],
+            collectionPref: 'Loading Bay B (Rear Service Gate, 07:00 - 20:00)',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-H2',
+            name: 'Bayview Marina Resort',
+            type: 'HOTEL',
+            subType: 'Convention Resort & Multi-Kitchen Property',
+            city: 'MRC Nagar, Chennai',
+            lat: 13.0184,
+            lng: 80.2739,
+            contactPerson: 'Kavitha Krishnan',
+            phone: '+91 44 2464 1100',
+            categories: ['Seafood', 'Produce', 'Dairy & Eggs', 'Dry Goods'],
+            collectionPref: 'Culinary Dock #2 (Cold-box exchange)',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-H3',
+            name: 'Savoy Heritage Suites',
+            type: 'HOTEL',
+            subType: 'Boutique Business Hotel',
+            city: 'Guindy, Chennai',
+            lat: 13.0067,
+            lng: 80.2206,
+            contactPerson: 'Vikramaditya Rao',
+            phone: '+91 44 2235 4000',
+            categories: ['Bakery & Pastry', 'Dairy & Eggs', 'Produce', 'Dry Goods'],
+            collectionPref: 'West Service Entrance (1hr notice)',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-R1',
+            name: 'Anjappar Chettinad Restaurant',
+            type: 'RECIPIENT',
+            subType: 'High-Volume Regional Restaurant Group',
+            city: 'Nungambakkam, Chennai',
+            lat: 13.0665,
+            lng: 80.2515,
+            contactPerson: 'Rohan Deshmukh',
+            phone: '+91 98401 22330',
+            categories: ['Produce', 'Dairy & Eggs', 'Meat & Poultry', 'Seafood', 'Dry Goods'],
+            dailyCapacityKg: 260,
+            collectionPref: 'Own Refrigerated Van Fleet (60-min pickup)',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-R2',
+            name: 'Cake World & Artisan Hearth',
+            type: 'RECIPIENT',
+            subType: 'Commercial Bakery & Pastry Commissary',
+            city: 'Alwarpet, Chennai',
+            lat: 13.0465,
+            lng: 80.2535,
+            contactPerson: 'Meera Natarajan',
+            phone: '+91 98402 55119',
+            categories: ['Dairy & Eggs', 'Bakery & Pastry', 'Produce', 'Dry Goods'],
+            dailyCapacityKg: 140,
+            collectionPref: 'Insulated chiller vans (06:00 - 19:00)',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-R3',
+            name: 'Amma Community Canteen Hub',
+            type: 'RECIPIENT',
+            subType: 'High-Capacity Subsidised Meal Kitchen',
+            city: 'Teynampet, Chennai',
+            lat: 13.0350,
+            lng: 80.2420,
+            contactPerson: 'Senthil Kumar',
+            phone: '+91 98409 88121',
+            categories: ['Produce', 'Dry Goods', 'Dairy & Eggs', 'Bakery & Pastry'],
+            dailyCapacityKg: 350,
+            collectionPref: 'Express box truck & insulated crates',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-R4',
+            name: 'Marina Coastal Bistro & Grill',
+            type: 'RECIPIENT',
+            subType: 'Seafood & Grill Restaurant',
+            city: 'Mylapore, Chennai',
+            lat: 13.0430,
+            lng: 80.2660,
+            contactPerson: 'Chef Dinesh Prabhu',
+            phone: '+91 98404 71234',
+            categories: ['Seafood', 'Produce', 'Dairy & Eggs', 'Meat & Poultry'],
+            dailyCapacityKg: 110,
+            collectionPref: 'Chilled utility van pickup',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-R5',
+            name: 'GreenLeaf Corporate Catering',
+            type: 'RECIPIENT',
+            subType: 'IT Park & Institutional Caterer',
+            city: 'Guindy, Chennai',
+            lat: 13.0120,
+            lng: 80.2180,
+            contactPerson: 'Lakshmi Narayanan',
+            phone: '+91 98406 33900',
+            categories: ['Produce', 'Dry Goods', 'Bakery & Pastry', 'Dairy & Eggs', 'Meat & Poultry'],
+            dailyCapacityKg: 280,
+            collectionPref: 'Refrigerated truck fleet',
+            coldChainCapable: true
+          },
+          {
+            id: 'BIZ-ADMIN',
+            name: 'Second Serving Governance',
+            type: 'ADMIN',
+            subType: 'Platform Operations & Food Safety Audit',
+            city: 'Mount Road, Chennai',
+            lat: 13.0620,
+            lng: 80.2610,
+            contactPerson: 'Siddharth Varma',
+            phone: '+91 44 4000 9000',
+            categories: ['All'],
+            collectionPref: 'N/A',
+            coldChainCapable: true
+          }
+        ],
+
+        users: [
+          { id: 'USR-1', name: 'Chef Arjun Mehta', role: 'HOTEL', businessId: 'BIZ-H1', title: 'Inventory Manager' },
+          { id: 'USR-2', name: 'Kavitha Krishnan', role: 'HOTEL', businessId: 'BIZ-H2', title: 'Executive Steward' },
+          { id: 'USR-3', name: 'Vikramaditya Rao', role: 'HOTEL', businessId: 'BIZ-H3', title: 'F&B Controller' },
+          { id: 'USR-4', name: 'Rohan Deshmukh', role: 'RECIPIENT', businessId: 'BIZ-R1', title: 'Buyer • Anjappar Restaurant' },
+          { id: 'USR-5', name: 'Meera Natarajan', role: 'RECIPIENT', businessId: 'BIZ-R2', title: 'Buyer • Cake World Bakery' },
+          { id: 'USR-6', name: 'Senthil Kumar', role: 'RECIPIENT', businessId: 'BIZ-R3', title: 'Buyer • Amma Canteen Hub' },
+          { id: 'USR-7', name: 'Siddharth Varma', role: 'ADMIN', businessId: 'BIZ-ADMIN', title: 'Platform Administrator' }
+        ],
+
+        batches: [
+          {
+            id: 'BAT-101',
+            businessId: 'BIZ-H1',
+            itemName: 'Roma Vine Tomatoes (Grade-A Crates)',
+            category: 'Produce',
+            batchCode: 'B-2026-101',
+            imageUrl: STOCK_PHOTO_LIBRARY.tomato,
+            availableQty: 200,
+            initialQty: 260,
+            unit: 'kg',
+            costPerUnit: 42,
+            askingPricePerUnit: 12,
+            dateReceived: '2026-11-12',
+            expiryDate: '2026-11-24',
+            storageCondition: 'Chilled (4°C)',
+            supplier: 'Nilgiri Highland Farms',
+            fallbackDailyRate: 6.5,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 6.5, note: 'Banquet prep' },
+              { date: '2026-11-12', qty: 7.0, note: 'All-day dining' },
+              { date: '2026-11-13', qty: 6.5, note: 'Trattoria service' },
+              { date: '2026-11-14', qty: 6.5, note: 'Room service & buffet' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Chef Arjun Mehta',
+            verifiedAt: '2026-11-15 07:30',
+            verificationNotes: '140 kg crate-packed tomatoes verified in Walk-in Chiller #1. Listed at ₹12/kg (Wholesale ₹42/kg).',
+            approvedSurplusQty: 140
+          },
+          {
+            id: 'BAT-102',
+            businessId: 'BIZ-H1',
+            itemName: 'Nashik Red Onions (Mesh Sacks)',
+            category: 'Produce',
+            batchCode: 'B-2026-102',
+            imageUrl: STOCK_PHOTO_LIBRARY.onion,
+            availableQty: 340,
+            initialQty: 420,
+            unit: 'kg',
+            costPerUnit: 25,
+            askingPricePerUnit: 8,
+            dateReceived: '2026-11-10',
+            expiryDate: '2026-11-27',
+            storageCondition: 'Dry Ambient (20°C)',
+            supplier: 'Nashik Valley Growers',
+            fallbackDailyRate: 7.5,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 7.5, note: 'Main kitchen base' },
+              { date: '2026-11-12', qty: 7.5, note: 'Banquet curries' },
+              { date: '2026-11-13', qty: 7.5, note: 'Tandoor marinade' },
+              { date: '2026-11-14', qty: 7.5, note: 'Staff & guest dining' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Chef Arjun Mehta',
+            verifiedAt: '2026-11-15 07:40',
+            verificationNotes: '250 kg in breathable mesh sacks. Dry, firm bulbs.',
+            approvedSurplusQty: 250
+          },
+          {
+            id: 'BAT-103',
+            businessId: 'BIZ-H1',
+            itemName: 'UHT Dairy Whipping Cream (35% Fat)',
+            category: 'Dairy & Eggs',
+            batchCode: 'B-2026-103',
+            imageUrl: STOCK_PHOTO_LIBRARY.cream,
+            availableQty: 65,
+            initialQty: 90,
+            unit: 'L',
+            costPerUnit: 180,
+            askingPricePerUnit: 60,
+            dateReceived: '2026-11-11',
+            expiryDate: '2026-11-19',
+            storageCondition: 'Cold Storage (2°C)',
+            supplier: 'Normandie Dairy Imports',
+            fallbackDailyRate: 5.0,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 5.0, note: 'Pastry kitchen' },
+              { date: '2026-11-12', qty: 5.0, note: 'Banquet desserts' },
+              { date: '2026-11-13', qty: 5.0, note: 'Bakery ganache' },
+              { date: '2026-11-14', qty: 5.0, note: 'Sunday brunch' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Chef Arjun Mehta',
+            verifiedAt: '2026-11-15 08:00',
+            verificationNotes: '45 L in sealed 1L cartons inside chilled dairy crates at 2.4°C.',
+            approvedSurplusQty: 45
+          },
+          {
+            id: 'BAT-104',
+            businessId: 'BIZ-H1',
+            itemName: 'Robusta Bananas & Plantains',
+            category: 'Produce',
+            batchCode: 'B-2026-104',
+            imageUrl: STOCK_PHOTO_LIBRARY.banana,
+            availableQty: 110,
+            initialQty: 150,
+            unit: 'kg',
+            costPerUnit: 30,
+            askingPricePerUnit: 10,
+            dateReceived: '2026-11-12',
+            expiryDate: '2026-11-18',
+            storageCondition: 'Cool Ventilated (16°C)',
+            supplier: 'Theni Tropical Orchards',
+            fallbackDailyRate: 10.0,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 10.0, note: 'Breakfast buffet' },
+              { date: '2026-11-12', qty: 10.0, note: 'Smoothie bar' },
+              { date: '2026-11-13', qty: 10.0, note: 'Bakery banana bread' },
+              { date: '2026-11-14', qty: 10.0, note: 'Banquet fruit platter' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Chef Arjun Mehta',
+            verifiedAt: '2026-11-15 08:10',
+            verificationNotes: '80 kg ventilated crates ready for immediate kitchen prep.',
+            approvedSurplusQty: 80
+          },
+          {
+            id: 'BAT-105',
+            businessId: 'BIZ-H1',
+            itemName: 'Unsalted Dairy Butter Blocks (82% Fat)',
+            category: 'Dairy & Eggs',
+            batchCode: 'B-2026-105',
+            imageUrl: STOCK_PHOTO_LIBRARY.butter,
+            availableQty: 60,
+            initialQty: 90,
+            unit: 'kg',
+            costPerUnit: 680,
+            askingPricePerUnit: 320,
+            dateReceived: '2026-11-09',
+            expiryDate: '2026-11-20',
+            storageCondition: 'Chilled (2°C–4°C)',
+            supplier: 'Normandie Dairy Imports',
+            fallbackDailyRate: 5.0,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 5.0, note: 'Croissant lamination' },
+              { date: '2026-11-12', qty: 5.0, note: 'Brioche batch' },
+              { date: '2026-11-13', qty: 5.0, note: 'Banquet sauces' },
+              { date: '2026-11-14', qty: 5.0, note: 'Pastry kitchen' }
+            ],
+            verificationStatus: 'UNVERIFIED',
+            verifiedBy: null,
+            verifiedAt: null,
+            verificationNotes: null,
+            approvedSurplusQty: 0
+          },
+          {
+            id: 'BAT-106',
+            businessId: 'BIZ-H1',
+            itemName: 'Chilled Chicken Breast Fillets',
+            category: 'Meat & Poultry',
+            batchCode: 'B-2026-106',
+            imageUrl: STOCK_PHOTO_LIBRARY.chicken,
+            availableQty: 80,
+            initialQty: 110,
+            unit: 'kg',
+            costPerUnit: 340,
+            askingPricePerUnit: 170,
+            dateReceived: '2026-11-12',
+            expiryDate: '2026-11-18',
+            storageCondition: 'Deep Chilled (0°C–2°C)',
+            supplier: 'Cauvery Valley Poultry',
+            fallbackDailyRate: 10.0,
+            consumptionHistory: [
+              { date: '2026-11-11', qty: 10.0, note: 'Grill station' },
+              { date: '2026-11-12', qty: 10.0, note: 'Corporate lunch' },
+              { date: '2026-11-13', qty: 10.0, note: 'Tandoor prep' },
+              { date: '2026-11-14', qty: 10.0, note: 'Buffet roast' }
+            ],
+            verificationStatus: 'UNVERIFIED',
+            verifiedBy: null,
+            verifiedAt: null,
+            verificationNotes: null,
+            approvedSurplusQty: 0
+          },
+          {
+            id: 'BAT-107',
+            businessId: 'BIZ-H1',
+            itemName: 'Mascarpone Cheese Tubs',
+            category: 'Dairy & Eggs',
+            batchCode: 'B-2026-107',
+            imageUrl: STOCK_PHOTO_LIBRARY.cheese,
+            availableQty: 18,
+            initialQty: 30,
+            unit: 'kg',
+            costPerUnit: 950,
+            askingPricePerUnit: 0,
+            dateReceived: '2026-11-04',
+            expiryDate: '2026-11-13',
+            storageCondition: 'Chilled (2°C–4°C)',
+            supplier: 'Lombardy Fine Foods',
+            fallbackDailyRate: 2.0,
+            consumptionHistory: [
+              { date: '2026-11-09', qty: 2.0, note: 'Tiramisu batch' },
+              { date: '2026-11-10', qty: 1.5, note: 'Dessert plating' }
+            ],
+            verificationStatus: 'REJECTED_EXPIRED',
+            verifiedBy: 'System Guard / Chef Arjun Mehta',
+            verifiedAt: '2026-11-14 09:00',
+            verificationNotes: 'Past safe-use deadline (2026-11-13). Quarantined for compost disposal. Strictly blocked from redistribution.',
+            approvedSurplusQty: 0
+          },
+          {
+            id: 'BAT-201',
+            businessId: 'BIZ-H2',
+            itemName: 'Wild-Caught Tiger Prawns',
+            category: 'Seafood',
+            batchCode: 'BV-2026-201',
+            imageUrl: STOCK_PHOTO_LIBRARY.prawn,
+            availableQty: 45,
+            initialQty: 70,
+            unit: 'kg',
+            costPerUnit: 920,
+            askingPricePerUnit: 460,
+            dateReceived: '2026-11-13',
+            expiryDate: '2026-11-18',
+            storageCondition: 'Deep Chilled (0°C–2°C)',
+            supplier: 'Coromandel Fishery Co-op',
+            fallbackDailyRate: 7.0,
+            consumptionHistory: [
+              { date: '2026-11-12', qty: 7.0, note: 'Coastal grill' },
+              { date: '2026-11-13', qty: 7.0, note: 'Seafood buffet' },
+              { date: '2026-11-14', qty: 7.0, note: 'Gala dinner' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Kavitha Krishnan',
+            verifiedAt: '2026-11-15 08:05',
+            verificationNotes: '24 kg vacuum-packed trays verified at 0.8°C.',
+            approvedSurplusQty: 24
+          },
+          {
+            id: 'BAT-301',
+            businessId: 'BIZ-H3',
+            itemName: 'Belgian 70% Dark Couverture',
+            category: 'Bakery & Pastry',
+            batchCode: 'SH-2026-301',
+            imageUrl: STOCK_PHOTO_LIBRARY.chocolate,
+            availableQty: 50,
+            initialQty: 75,
+            unit: 'kg',
+            costPerUnit: 1100,
+            askingPricePerUnit: 550,
+            dateReceived: '2026-10-28',
+            expiryDate: '2026-11-22',
+            storageCondition: 'Cool Dry (16°C)',
+            supplier: 'Antwerp Cocoa Works',
+            fallbackDailyRate: 3.0,
+            consumptionHistory: [
+              { date: '2026-11-12', qty: 3.0, note: 'Petit fours' },
+              { date: '2026-11-13', qty: 3.0, note: 'Ganache tarts' },
+              { date: '2026-11-14', qty: 3.0, note: 'Chocolate mousse' }
+            ],
+            verificationStatus: 'APPROVED',
+            verifiedBy: 'Vikramaditya Rao',
+            verifiedAt: '2026-11-14 17:10',
+            verificationNotes: '30 kg in sealed 5kg barrier bags.',
+            approvedSurplusQty: 30
+          }
+        ],
+
+        listings: [
+          {
+            id: 'LST-901',
+            batchId: 'BAT-101',
+            businessId: 'BIZ-H1',
+            itemName: 'Roma Vine Tomatoes (Grade-A Crates)',
+            category: 'Produce',
+            batchCode: 'B-2026-101',
+            imageUrl: STOCK_PHOTO_LIBRARY.tomato,
+            initialApprovedQty: 140,
+            availableQty: 140,
+            allocatedQty: 0,
+            unit: 'kg',
+            originalCostPerUnit: 42,
+            askingPricePerUnit: 12,
+            expiryDate: '2026-11-24',
+            storageCondition: 'Chilled (4°C)',
+            collectionWindow: '08:00 - 19:00 (Loading Bay B)',
+            listedAt: '2026-11-15 07:35',
+            status: 'ACTIVE',
+            ColdChainRequired: true,
+            verifiedBy: 'Chef Arjun Mehta'
+          },
+          {
+            id: 'LST-902',
+            batchId: 'BAT-102',
+            businessId: 'BIZ-H1',
+            itemName: 'Nashik Red Onions (Mesh Sacks)',
+            category: 'Produce',
+            batchCode: 'B-2026-102',
+            imageUrl: STOCK_PHOTO_LIBRARY.onion,
+            initialApprovedQty: 250,
+            availableQty: 250,
+            allocatedQty: 0,
+            unit: 'kg',
+            originalCostPerUnit: 25,
+            askingPricePerUnit: 8,
+            expiryDate: '2026-11-27',
+            storageCondition: 'Dry Ambient',
+            collectionWindow: '08:00 - 20:00 (Loading Bay B)',
+            listedAt: '2026-11-15 07:45',
+            status: 'ACTIVE',
+            ColdChainRequired: false,
+            verifiedBy: 'Chef Arjun Mehta'
+          },
+          {
+            id: 'LST-903',
+            batchId: 'BAT-103',
+            businessId: 'BIZ-H1',
+            itemName: 'UHT Dairy Whipping Cream (35% Fat)',
+            category: 'Dairy & Eggs',
+            batchCode: 'B-2026-103',
+            imageUrl: STOCK_PHOTO_LIBRARY.cream,
+            initialApprovedQty: 45,
+            availableQty: 45,
+            allocatedQty: 0,
+            unit: 'L',
+            originalCostPerUnit: 180,
+            askingPricePerUnit: 60,
+            expiryDate: '2026-11-19',
+            storageCondition: 'Cold Storage (2°C)',
+            collectionWindow: '07:30 - 18:30 (Loading Bay B)',
+            listedAt: '2026-11-15 08:05',
+            status: 'ACTIVE',
+            ColdChainRequired: true,
+            verifiedBy: 'Chef Arjun Mehta'
+          },
+          {
+            id: 'LST-904',
+            batchId: 'BAT-104',
+            businessId: 'BIZ-H1',
+            itemName: 'Robusta Bananas & Plantains',
+            category: 'Produce',
+            batchCode: 'B-2026-104',
+            imageUrl: STOCK_PHOTO_LIBRARY.banana,
+            initialApprovedQty: 80,
+            availableQty: 80,
+            allocatedQty: 0,
+            unit: 'kg',
+            originalCostPerUnit: 30,
+            askingPricePerUnit: 10,
+            expiryDate: '2026-11-18',
+            storageCondition: 'Cool Ventilated',
+            collectionWindow: '07:00 - 19:00 (Loading Bay B)',
+            listedAt: '2026-11-15 08:15',
+            status: 'ACTIVE',
+            ColdChainRequired: false,
+            verifiedBy: 'Chef Arjun Mehta'
+          },
+          {
+            id: 'LST-905',
+            batchId: 'BAT-201',
+            businessId: 'BIZ-H2',
+            itemName: 'Wild-Caught Tiger Prawns',
+            category: 'Seafood',
+            batchCode: 'BV-2026-201',
+            imageUrl: STOCK_PHOTO_LIBRARY.prawn,
+            initialApprovedQty: 24,
+            availableQty: 24,
+            allocatedQty: 0,
+            unit: 'kg',
+            originalCostPerUnit: 920,
+            askingPricePerUnit: 460,
+            expiryDate: '2026-11-18',
+            storageCondition: 'Deep Chilled (0°C)',
+            collectionWindow: '07:30 - 16:00 (Culinary Dock #2)',
+            listedAt: '2026-11-15 08:10',
+            status: 'ACTIVE',
+            ColdChainRequired: true,
+            verifiedBy: 'Kavitha Krishnan'
+          },
+          {
+            id: 'LST-906',
+            batchId: 'BAT-301',
+            businessId: 'BIZ-H3',
+            itemName: 'Belgian 70% Dark Couverture',
+            category: 'Bakery & Pastry',
+            batchCode: 'SH-2026-301',
+            imageUrl: STOCK_PHOTO_LIBRARY.chocolate,
+            initialApprovedQty: 30,
+            availableQty: 15,
+            allocatedQty: 15,
+            unit: 'kg',
+            originalCostPerUnit: 1100,
+            askingPricePerUnit: 550,
+            expiryDate: '2026-11-22',
+            storageCondition: 'Cool Dry (16°C)',
+            collectionWindow: '08:00 - 18:00 (West Service Gate)',
+            listedAt: '2026-11-14 17:20',
+            status: 'ACTIVE',
+            ColdChainRequired: false,
+            verifiedBy: 'Vikramaditya Rao'
+          }
+        ],
+
+        requests: [
+          {
+            id: 'REQ-501',
+            listingId: 'LST-906',
+            batchId: 'BAT-301',
+            hotelBizId: 'BIZ-H3',
+            recipientBizId: 'BIZ-R2',
+            itemName: 'Belgian 70% Dark Couverture',
+            category: 'Bakery & Pastry',
+            imageUrl: STOCK_PHOTO_LIBRARY.chocolate,
+            requestedQty: 15,
+            unit: 'kg',
+            originalCostPerUnit: 1100,
+            askingPricePerUnit: 550,
+            status: 'COMPLETED',
+            requestedAt: '2026-11-14 17:30',
+            updatedAt: '2026-11-14 19:30',
+            pickupTimeSlot: '2026-11-14 19:00',
+            transportMode: 'Insulated Van (TN-01-AX-9010)',
+            dispatchCode: 'DSP-7720'
+          },
+          {
+            id: 'REQ-502',
+            listingId: 'LST-901',
+            batchId: 'BAT-101',
+            hotelBizId: 'BIZ-H1',
+            recipientBizId: 'BIZ-R1',
+            itemName: 'Roma Vine Tomatoes (Grade-A Crates)',
+            category: 'Produce',
+            imageUrl: STOCK_PHOTO_LIBRARY.tomato,
+            requestedQty: 50,
+            unit: 'kg',
+            originalCostPerUnit: 42,
+            askingPricePerUnit: 12,
+            status: 'PENDING',
+            requestedAt: '2026-11-15 08:45',
+            updatedAt: '2026-11-15 08:45',
+            pickupTimeSlot: '2026-11-15 14:00',
+            transportMode: 'Anjappar Refrigerated Van #2',
+            dispatchCode: 'DSP-8841'
+          },
+          {
+            id: 'REQ-503',
+            listingId: 'LST-903',
+            batchId: 'BAT-103',
+            hotelBizId: 'BIZ-H1',
+            recipientBizId: 'BIZ-R2',
+            itemName: 'UHT Dairy Whipping Cream (35% Fat)',
+            category: 'Dairy & Eggs',
+            imageUrl: STOCK_PHOTO_LIBRARY.cream,
+            requestedQty: 20,
+            unit: 'L',
+            originalCostPerUnit: 180,
+            askingPricePerUnit: 60,
+            status: 'READY_FOR_COLLECTION',
+            requestedAt: '2026-11-15 08:25',
+            updatedAt: '2026-11-15 08:50',
+            pickupTimeSlot: '2026-11-15 13:30',
+            transportMode: 'Cake World Chiller Van (TN-01-BW-4412)',
+            dispatchCode: 'DSP-9104'
+          }
+        ],
+
+        auditLogs: [
+          { id: 'AUD-101', timestamp: '2026-11-14 09:00', actor: 'Chef Arjun Mehta', action: 'BATCH_QUARANTINED', details: 'Batch B-2026-107 (Mascarpone Cheese, 18 kg) flagged EXPIRED and blocked from B2B exchange.' },
+          { id: 'AUD-102', timestamp: '2026-11-15 07:30', actor: 'Chef Arjun Mehta', action: 'SURPLUS_VERIFIED', details: 'Verified 140 kg Roma Vine Tomatoes at ₹12/kg (Wholesale ₹42/kg — 71% buyer savings).' },
+          { id: 'AUD-103', timestamp: '2026-11-15 07:40', actor: 'Chef Arjun Mehta', action: 'SURPLUS_VERIFIED', details: 'Verified 250 kg Nashik Red Onions at ₹8/kg (Wholesale ₹25/kg — 68% buyer savings).' }
+        ]
+      };
+    }
+
+    /*************************************************************************
+     * 4. FORECASTING, COST VALUATION & RECIPIENT MATCHING ENGINE
+     *************************************************************************/
+    const IntelligenceEngine = {
+      evaluateBatch(batch) {
+        const Qa = Number(batch.availableQty) || 0;
+        const costPerUnit = Number(batch.costPerUnit) || 100;
+        const askingPricePerUnit = Number(batch.askingPricePerUnit) || Math.round(costPerUnit * 0.45);
+        const daysRemaining = Utils.daysUntil(batch.expiryDate);
+        const history = Array.isArray(batch.consumptionHistory) ? batch.consumptionHistory : [];
+
+        let avgDailyRate = 0;
+        let method = '';
+        if (history.length >= 2) {
+          const totalHist = history.reduce((sum, r) => sum + Number(r.qty || 0), 0);
+          const simpleMean = totalHist / history.length;
+          const mid = Math.floor(history.length / 2);
+          const recentSlice = history.slice(mid);
+          const recentAvg = recentSlice.reduce((s, r) => s + Number(r.qty), 0) / recentSlice.length;
+          avgDailyRate = +(simpleMean * 0.7 + recentAvg * 0.3).toFixed(2);
+          method = `${history.length}-day log`;
+        } else if (history.length === 1) {
+          avgDailyRate = +Number(history[0].qty).toFixed(2);
+          method = 'Single-day log';
+        } else {
+          avgDailyRate = +(Number(batch.fallbackDailyRate) || 5.0).toFixed(2);
+          method = 'Category baseline';
+        }
+
+        const usableDays = Math.max(0, daysRemaining);
+        const Qc = +(avgDailyRate * usableDays).toFixed(1);
+        const Qs = +Math.max(0, +(Qa - Qc).toFixed(1));
+
+        const totalStockCost = Math.round(Qa * costPerUnit);
+        const surplusWholesaleValue = Math.round(Qs * costPerUnit);
+        const surplusRecoveryAsk = Math.round(Qs * askingPricePerUnit);
+        const buyerSavingsPerUnit = Math.max(0, costPerUnit - askingPricePerUnit);
+        const buyerDiscountPct = costPerUnit > 0 ? Math.round((buyerSavingsPerUnit / costPerUnit) * 100) : 0;
+        const totalBuyerSavingsOnSurplus = Math.round(Qs * buyerSavingsPerUnit);
+
+        let status = 'HEALTHY';
+        if (daysRemaining < 0) {
+          status = 'EXPIRED';
+        } else if (batch.verificationStatus === 'REJECTED' || batch.verificationStatus === 'REJECTED_EXPIRED') {
+          status = 'REJECTED';
+        } else if (batch.verificationStatus === 'APPROVED') {
+          status = 'APPROVED_SURPLUS';
+        } else if (Qs > 0 && daysRemaining <= 14) {
+          status = batch.verificationStatus === 'UNVERIFIED' ? 'AWAITING_VERIFICATION' : 'POTENTIAL_SURPLUS';
+        } else if (daysRemaining <= 3) {
+          status = 'ATTENTION';
+        }
+
+        return {
+          Qa, Qc, Qs,
+          costPerUnit, askingPricePerUnit,
+          totalStockCost, surplusWholesaleValue, surplusRecoveryAsk,
+          buyerSavingsPerUnit, buyerDiscountPct, totalBuyerSavingsOnSurplus,
+          avgDailyRate, daysRemaining, usableDays, method, status,
+          explanation: daysRemaining < 0
+            ? `Expired on ${batch.expiryDate}. Blocked from B2B redistribution.`
+            : `Kitchen draws ${avgDailyRate} ${batch.unit}/day (${method}) × ${usableDays} days left = ${Qc} ${batch.unit} predicted use. Out of ${Qa} ${batch.unit} in stock, ${Qs} ${batch.unit} is projected surplus.`
+        };
+      },
+
+      pricingForListing(listing) {
+        const wholesale = Number(listing.originalCostPerUnit) || 100;
+        const ask = Number(listing.askingPricePerUnit) || Math.round(wholesale * 0.45);
+        const savingsPerUnit = Math.max(0, wholesale - ask);
+        const savingsPct = wholesale > 0 ? Math.round((savingsPerUnit / wholesale) * 100) : 0;
+        const totalAskAvailable = Math.round(listing.availableQty * ask);
+        const totalSavingsAvailable = Math.round(listing.availableQty * savingsPerUnit);
+        return { wholesale, ask, savingsPerUnit, savingsPct, totalAskAvailable, totalSavingsAvailable };
+      },
+
+      matchRecipientsForListing(listing, db) {
+        const hotel = db.businesses.find(b => b.id === listing.businessId);
+        const recipients = db.businesses.filter(b => b.type === 'RECIPIENT');
+        const daysLeft = Utils.daysUntil(listing.expiryDate);
+
+        return recipients.map(rec => {
+          const distKm = hotel ? Utils.haversineKm(hotel.lat, hotel.lng, rec.lat, rec.lng) : 2.5;
+          const catMatch = rec.categories.includes(listing.category);
+
+          let specialtyBonus = 0;
+          const itemLow = listing.itemName.toLowerCase();
+          const recLow = rec.name.toLowerCase();
+          if ((itemLow.includes('cream') || itemLow.includes('butter') || itemLow.includes('couverture')) && recLow.includes('cake world')) {
+            specialtyBonus = 10;
+          } else if (itemLow.includes('onion') && recLow.includes('amma')) {
+            specialtyBonus = 10;
+          } else if (itemLow.includes('tomato') && recLow.includes('anjappar')) {
+            specialtyBonus = 10;
+          } else if (itemLow.includes('prawn') && recLow.includes('marina')) {
+            specialtyBonus = 10;
+          }
+
+          const coldChainOk = !listing.ColdChainRequired || rec.coldChainCapable;
+          const capRatio = rec.dailyCapacityKg ? Math.min(1, rec.dailyCapacityKg / Math.max(1, listing.availableQty)) : 0.85;
+
+          let score = specialtyBonus + (catMatch ? 36 : 8) + Math.max(6, Math.round(28 - distKm * 2.5)) + Math.round(capRatio * 18) + (coldChainOk ? 18 : -25);
+
+          return {
+            recipient: rec,
+            distanceKm: distKm,
+            categoryMatch: catMatch,
+            coldChainOk,
+            daysLeft,
+            matchScore: Math.max(20, Math.min(98, score))
+          };
+        }).sort((a, b) => b.matchScore - a.matchScore);
+      }
+    };
+
+    /*************************************************************************
+     * 5. APPLICATION CONTROLLER
+     *************************************************************************/
+    const DB_STORAGE_KEY = 'SECOND_SERVING_DB_V7';
+
+    const App = {
+      db: null,
+      currentUser: null,
+      currentPage: 'marketplace',
+      uploadedPhotoDataUrl: null,
+      generatingPhotoIds: {},
+      filters: {
+        invSearch: '',
+        invCategory: 'ALL',
+        mktSearch: '',
+        mktCategory: 'ALL'
+      },
+
+      init() {
+        const saved = localStorage.getItem(DB_STORAGE_KEY);
+        if (saved) {
+          try {
+            this.db = JSON.parse(saved);
+          } catch (e) {
+            this.db = createInitialDatabase();
+          }
+        } else {
+          this.db = createInitialDatabase();
+          this.saveDb();
+        }
+
+        this.currentUser = this.db.users[0];
+        this.renderQuickRoleSelect();
+        this.syncNavigation();
+        this.navigate('marketplace');
+      },
+
+      saveDb() {
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(this.db));
+      },
+
+      logAudit(action, details) {
+        const actor = this.currentUser ? this.currentUser.name : 'System';
+        this.db.auditLogs.unshift({
+          id: Utils.uid('AUD'),
+          timestamp: `${REF_TODAY} ${new Date().toTimeString().slice(0, 5)}`,
+          actor,
+          action,
+          details
+        });
+        this.saveDb();
+      },
+
+      resetDatabase() {
+        this.db = createInitialDatabase();
+        this.saveDb();
+        this.currentUser = this.db.users[0];
+        this.renderQuickRoleSelect();
+        this.syncNavigation();
+        this.navigate('marketplace');
+        this.toast('Demo database restored to fresh state.', 'success');
+      },
+
+      getActiveBusiness() {
+        if (!this.currentUser) return null;
+        return this.db.businesses.find(b => b.id === this.currentUser.businessId);
+      },
+
+      switchAccount(userId) {
+        const user = this.db.users.find(u => u.id === userId);
+        if (!user) return;
+        this.currentUser = user;
+        this.closeDrawer();
+        this.renderQuickRoleSelect();
+        this.syncNavigation();
+
+        if (user.role === 'RECIPIENT') {
+          this.navigate('marketplace');
+        } else if (user.role === 'ADMIN') {
+          this.navigate('admin');
+        } else {
+          this.navigate(this.currentPage);
+        }
+        const biz = this.getActiveBusiness();
+        this.toast(`Viewing as ${user.name} (${biz.name})`, 'info');
+      },
+
+      renderQuickRoleSelect() {
+        const sel = document.getElementById('QuickRoleSelect');
+        if (!sel) return;
+        sel.innerHTML = this.db.users.map(u => {
+          const biz = this.db.businesses.find(b => b.id === u.businessId);
+          return `<option value="${u.id}" ${this.currentUser && this.currentUser.id === u.id ? 'selected' : ''} class="bg-pine-950 text-white">
+            ${u.name} — ${biz ? biz.name : ''}
+          </option>`;
+        }).join('');
+      },
+
+      syncNavigation() {
+        const biz = this.getActiveBusiness();
+        if (!biz) return;
+
+        document.getElementById('ActiveRoleBadge').textContent =
+          this.currentUser.role === 'HOTEL' ? 'HOTEL' :
+          this.currentUser.role === 'RECIPIENT' ? 'BUYER' : 'ADMIN';
+
+        const activeListings = this.db.listings.filter(l => l.status === 'ACTIVE' && l.availableQty > 0);
+        const potentialSavings = activeListings.reduce((s, l) => s + Math.round(l.availableQty * Math.max(0, l.originalCostPerUnit - l.askingPricePerUnit)), 0);
+        const activeKg = activeListings.reduce((s, l) => s + Number(l.availableQty), 0);
+
+        const impactText = document.getElementById('HeaderImpactText');
+        if (impactText) {
+          impactText.textContent = `${Utils.formatINR(potentialSavings)} buyer savings • ${Utils.formatNum(activeKg)} kg live`;
+        }
+
+        const myBatches = this.db.batches.filter(b => b.businessId === biz.id);
+        const unverifiedCount = myBatches.filter(b => {
+          const ev = IntelligenceEngine.evaluateBatch(b);
+          return ev.Qs > 0 && ev.daysRemaining >= 0 && b.verificationStatus === 'UNVERIFIED';
+        }).length;
+
+        const relevantOrdersCount = this.db.requests.filter(r => {
+          if (this.currentUser.role === 'HOTEL') return r.hotelBizId === biz.id && r.status === 'PENDING';
+          if (this.currentUser.role === 'RECIPIENT') return r.recipientBizId === biz.id && ['PENDING', 'ACCEPTED', 'READY_FOR_COLLECTION'].includes(r.status);
+          return r.status === 'PENDING';
+        }).length;
+
+        // Clean website navigation tabs — ZERO numbering
+        const navItems = [];
+        if (this.currentUser.role === 'HOTEL') {
+          navItems.push(
+            { id: 'marketplace', label: 'Surplus Exchange', badge: activeListings.length },
+            { id: 'inventory', label: 'Kitchen Inventory', badge: myBatches.length },
+            { id: 'verification', label: 'Quality Sign-Off', badge: unverifiedCount, alert: unverifiedCount > 0 },
+            { id: 'requests', label: 'Orders & Dispatch', badge: relevantOrdersCount, alert: relevantOrdersCount > 0 }
+          );
+        } else if (this.currentUser.role === 'RECIPIENT') {
+          navItems.push(
+            { id: 'marketplace', label: 'Surplus Exchange', badge: activeListings.length },
+            { id: 'requests', label: 'My Orders & Pickups', badge: relevantOrdersCount, alert: relevantOrdersCount > 0 }
+          );
+        } else {
+          navItems.push(
+            { id: 'marketplace', label: 'Surplus Exchange', badge: activeListings.length },
+            { id: 'requests', label: 'All Transfers', badge: this.db.requests.length },
+            { id: 'admin', label: 'Network & Governance', badge: this.db.businesses.length }
+          );
+        }
+
+        const renderTab = (item) => {
+          const active = this.currentPage === item.id;
+          return `
+            <button
+              onclick="App.navigate('${item.id}')"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-2 whitespace-nowrap ${
+                active
+                  ? 'bg-white text-ink-950 shadow-sm'
+                  : 'text-ink-500 hover:text-ink-950'
+              }"
+            >
+              <span>${item.label}</span>
+              ${item.badge !== undefined && item.badge > 0 ? `
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+                  item.alert
+                    ? 'bg-amber-400 text-ink-950 font-bold'
+                    : active
+                      ? 'bg-pine-900 text-white'
+                      : 'bg-black/[0.06] text-ink-700'
+                }">${item.badge}</span>
+              ` : ''}
+            </button>
+          `;
+        };
+
+        const topNav = document.getElementById('TopNav');
+        const mobileNav = document.getElementById('MobileNav');
+        if (topNav) topNav.innerHTML = navItems.map(renderTab).join('');
+        if (mobileNav) mobileNav.innerHTML = navItems.map(renderTab).join('');
+
+        lucide.createIcons();
+      },
+
+      navigate(pageId) {
+        const role = this.currentUser.role;
+        if (role === 'RECIPIENT' && (pageId === 'inventory' || pageId === 'verification')) {
+          pageId = 'marketplace';
+        }
+
+        this.currentPage = pageId;
+        this.syncNavigation();
+
+        const viewport = document.getElementById('MainViewport');
+        switch (pageId) {
+          case 'marketplace':
+            viewport.innerHTML = Views.renderMarketplacePage();
+            break;
+          case 'inventory':
+            viewport.innerHTML = Views.renderInventoryPage();
+            break;
+          case 'verification':
+            viewport.innerHTML = Views.renderVerificationPage();
+            break;
+          case 'requests':
+            viewport.innerHTML = Views.renderRequestsPage();
+            break;
+          case 'admin':
+            viewport.innerHTML = Views.renderAdminPage();
+            break;
+        }
+
+        lucide.createIcons();
+        ScrollAnimator.refresh();
+      },
+
+      // Live AI Stock Photo Generator for any card or batch using Gemini 3.1 Flash Lite Image
+      async triggerLiveAIPhotoForListing(listingId, event) {
+        if (event) event.stopPropagation();
+        const l = this.db.listings.find(x => x.id === listingId);
+        if (!l || this.generatingPhotoIds[listingId]) return;
+
+        this.generatingPhotoIds[listingId] = true;
+        this.navigate(this.currentPage);
+        this.toast(`Generating AI kitchen photo for ${l.itemName}...`, 'info');
+
+        const dataUri = await Utils.generateAIStockPhoto(l.itemName, l.category, l.storageCondition);
+        delete this.generatingPhotoIds[listingId];
+
+        if (dataUri) {
+          l.imageUrl = dataUri;
+          const b = this.db.batches.find(x => x.id === l.batchId);
+          if (b) b.imageUrl = dataUri;
+          this.saveDb();
+          this.toast(`Generated live AI stock photo for ${l.itemName}!`, 'success');
+        } else {
+          this.toast(`Kept verified culinary photo for ${l.itemName}.`, 'info');
+        }
+        this.navigate(this.currentPage);
+      },
+
+      async triggerModalAIPhoto() {
+        const nameInput = document.querySelector('#ModalContent input[name="itemName"]');
+        const catSelect = document.querySelector('#ModalContent select[name="category"]');
+        const btn = document.getElementById('ModalAiGenBtn');
+        const img = document.getElementById('ModalLiveStockImg');
+        if (!nameInput || !img) return;
+
+        const itemName = nameInput.value.trim() || 'Fresh Produce Crate';
+        const category = catSelect ? catSelect.value : 'Produce';
+
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Generating AI Photo...</span>`;
+          lucide.createIcons();
+        }
+
+        const dataUri = await Utils.generateAIStockPhoto(itemName, category);
+        if (dataUri) {
+          this.uploadedPhotoDataUrl = dataUri;
+          img.src = dataUri;
+          this.toast(`AI photo generated for ${itemName}`, 'success');
+        } else {
+          img.src = Utils.resolvePhoto(itemName, category);
+        }
+
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>AI Generate Photo</span>`;
+          lucide.createIcons();
+        }
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('ToastContainer');
+        const el = document.createElement('div');
+        const styles = {
+          success: 'bg-pine-950 text-white border-emerald-400',
+          error: 'bg-red-950 text-white border-red-400',
+          warning: 'bg-amber-950 text-white border-amber-400',
+          info: 'bg-ink-950 text-white border-emerald-500'
+        };
+        el.className = `pointer-events-auto border-l-4 px-4 py-3.5 rounded-xl shadow-2xl flex items-start space-x-2.5 text-xs ${styles[type] || styles.info}`;
+        el.innerHTML = `<div class="flex-1 font-medium leading-relaxed">${Utils.escape(message)}</div>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 250);
+        }, 3600);
+      },
+
+      openModal(htmlContent, maxWidthClass = 'max-w-lg') {
+        const backdrop = document.getElementById('ModalBackdrop');
+        const content = document.getElementById('ModalContent');
+        content.className = `bg-white border border-black/10 rounded-2xl shadow-2xl w-full overflow-hidden ${maxWidthClass}`;
+        content.innerHTML = htmlContent;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        lucide.createIcons();
+      },
+
+      closeModal() {
+        const backdrop = document.getElementById('ModalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      },
+
+      openDrawer(htmlContent) {
+        const backdrop = document.getElementById('DrawerBackdrop');
+        const content = document.getElementById('DrawerContent');
+        content.innerHTML = htmlContent;
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+        lucide.createIcons();
+      },
+
+      closeDrawer() {
+        const backdrop = document.getElementById('DrawerBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      },
+
+      /***********************************************************************
+       * 6. DRAWERS & MODALS
+       ***********************************************************************/
+      openMatchmakerDrawer(listingId) {
+        const l = this.db.listings.find(x => x.id === listingId);
+        if (!l) return;
+        const seller = this.db.businesses.find(b => b.id === l.businessId);
+        const pr = IntelligenceEngine.pricingForListing(l);
+        const matches = IntelligenceEngine.matchRecipientsForListing(l, this.db);
+        const photoUrl = Utils.resolvePhoto(l.itemName, l.category, l.imageUrl);
+
+        this.openDrawer(`
+          <div class="p-6 space-y-6">
+            <div class="flex items-start justify-between border-b border-black/[0.08] pb-5">
+              <div class="flex items-center space-x-4">
+                <img src="${photoUrl}" onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(l.itemName)}')" class="w-16 h-16 rounded-xl object-cover border border-black/10 shrink-0" />
+                <div>
+                  <span class="font-mono text-[11px] text-emerald-700 font-semibold uppercase tracking-wider">Compatible Local Buyers</span>
+                  <h2 class="font-serif text-2xl text-ink-950 leading-tight mt-0.5">${Utils.escape(l.itemName)}</h2>
+                  <p class="text-xs text-ink-500 mt-0.5">${l.availableQty} ${l.unit} available • ₹${pr.ask}/${l.unit} (${pr.savingsPct}% below ₹${pr.wholesale} wholesale)</p>
+                </div>
+              </div>
+              <button onclick="App.closeDrawer()" class="p-2 rounded-xl hover:bg-black/5 text-ink-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${matches.map((m, idx) => `
+                <div class="p-4 rounded-2xl border ${idx === 0 ? 'border-pine-800 bg-sage-50/70' : 'border-black/10 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold ${idx === 0 ? 'bg-pine-900 text-white' : 'bg-black/[0.06] text-ink-900'}">
+                        ${m.matchScore}% Match
+                      </span>
+                      <span class="font-bold text-sm text-ink-950">${Utils.escape(m.recipient.name)}</span>
+                    </div>
+                    <div class="text-xs text-ink-500">
+                      ${Utils.escape(m.recipient.subType)} • <strong class="font-mono text-ink-900">${m.distanceKm} km from hotel</strong> • Daily intake: ${m.recipient.dailyCapacityKg} kg
+                    </div>
+                    <div class="text-[11px] text-emerald-800 font-medium pt-0.5">
+                      ✓ ${Utils.escape(m.recipient.collectionPref)}
+                    </div>
+                  </div>
+                  <button
+                    onclick="App.closeDrawer(); App.openRequestListingModal('${l.id}', '${m.recipient.id}')"
+                    class="px-4 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-white text-xs font-semibold shrink-0 transition"
+                  >
+                    Allocate Stock
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="p-4 bg-[#F4F2EE] border-t border-black/[0.08] flex justify-end">
+            <button onclick="App.closeDrawer()" class="px-4 py-2 rounded-xl border border-black/15 bg-white text-xs font-semibold">Done</button>
+          </div>
+        `);
+      },
+
+      openBatchInspector(batchId) {
+        const b = this.db.batches.find(x => x.id === batchId);
+        if (!b) return;
+        const ev = IntelligenceEngine.evaluateBatch(b);
+        const photoUrl = Utils.resolvePhoto(b.itemName, b.category, b.imageUrl);
+
+        this.openDrawer(`
+          <div class="p-6 space-y-6">
+            <div class="flex items-start justify-between border-b border-black/[0.08] pb-5">
+              <div class="flex items-center space-x-4">
+                <img src="${photoUrl}" onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(b.itemName)}')" class="w-16 h-16 rounded-xl object-cover border border-black/10 shrink-0" />
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <span class="font-mono text-xs text-ink-500">${b.batchCode}</span>
+                    ${UI.statusBadge(ev.status)}
+                  </div>
+                  <h2 class="font-serif text-2xl text-ink-950 mt-1 leading-tight">${Utils.escape(b.itemName)}</h2>
+                  <p class="text-xs text-ink-500 mt-0.5">${b.category} • ${Utils.escape(b.storageCondition)} • Safe Deadline: ${b.expiryDate}</p>
+                </div>
+              </div>
+              <button onclick="App.closeDrawer()" class="p-2 rounded-xl hover:bg-black/5 text-ink-500">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Forecast & Costing Breakdown -->
+            <div class="border border-black/10 rounded-2xl overflow-hidden bg-white text-xs">
+              <div class="bg-[#F4F2EE] px-4 py-3 border-b border-black/10 flex items-center justify-between">
+                <span class="font-bold text-ink-950">Forecast &amp; Cost Valuation</span>
+                <span class="font-mono text-ink-500">Qs = MAX(0, Qa − Qc)</span>
+              </div>
+              <div class="divide-y divide-black/[0.06]">
+                <div class="px-4 py-3 flex justify-between">
+                  <span class="text-ink-500">Available Stock (Qa)</span>
+                  <span class="font-mono font-semibold text-ink-950">${ev.Qa} ${b.unit} (Wholesale: ${Utils.formatINR(ev.totalStockCost)})</span>
+                </div>
+                <div class="px-4 py-3 flex justify-between">
+                  <span class="text-ink-500">Predicted Kitchen Use (Qc)</span>
+                  <span class="font-mono text-ink-950">${ev.Qc} ${b.unit} (${ev.avgDailyRate} ${b.unit}/day × ${ev.usableDays}d)</span>
+                </div>
+                <div class="px-4 py-3 flex justify-between bg-amber-50/70">
+                  <span class="font-semibold text-amber-950">Projected Surplus (Qs)</span>
+                  <span class="font-mono font-bold text-amber-900">${ev.Qs} ${b.unit} (Worth ${Utils.formatINR(ev.surplusWholesaleValue)})</span>
+                </div>
+                <div class="px-4 py-3 flex justify-between bg-sage-50">
+                  <span class="font-semibold text-sage-900">B2B Asking Rate &amp; Buyer Discount</span>
+                  <span class="font-mono font-bold text-sage-800">₹${ev.askingPricePerUnit}/${b.unit} (${ev.buyerDiscountPct}% off ₹${ev.costPerUnit})</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-ink-700 bg-[#F4F2EE] p-3.5 rounded-xl border border-black/[0.06] leading-relaxed">
+              ${Utils.escape(ev.explanation)}
+            </p>
+
+            <!-- Log Daily Kitchen Usage -->
+            <div class="border border-black/10 rounded-2xl p-4 space-y-3 bg-white">
+              <div class="text-xs font-bold text-ink-950">Record Daily Kitchen Usage Draw</div>
+              <form onsubmit="App.submitDailyUsage(event, '${b.id}')" class="flex items-end gap-2 text-xs">
+                <div class="w-24 shrink-0">
+                  <label class="block text-ink-500 mb-1">Qty (${b.unit})</label>
+                  <input type="number" step="0.5" min="0.5" max="${b.availableQty}" name="usedQty" required value="5" class="w-full font-mono border border-black/15 rounded-xl px-3 py-2" />
+                </div>
+                <div class="flex-1">
+                  <label class="block text-ink-500 mb-1">Kitchen Service Note</label>
+                  <input name="note" required value="Evening banquet prep" class="w-full border border-black/15 rounded-xl px-3 py-2" />
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pine-900 text-white font-semibold shrink-0">Log Draw</button>
+              </form>
+            </div>
+
+            <!-- Historical Logs -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-ink-700">Recent Kitchen Draws (${b.consumptionHistory.length})</div>
+              <div class="border border-black/10 rounded-xl divide-y divide-black/[0.06] text-xs max-h-36 overflow-y-auto bg-white">
+                ${b.consumptionHistory.slice().reverse().map(h => `
+                  <div class="px-3.5 py-2.5 flex justify-between">
+                    <span class="text-ink-700">${Utils.escape(h.note)} <span class="font-mono text-ink-500 ml-1">${h.date}</span></span>
+                    <span class="font-mono font-semibold text-ink-950">&minus;${h.qty} ${b.unit}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-[#F4F2EE] border-t border-black/[0.08] flex items-center justify-between">
+            <button onclick="App.closeDrawer(); App.openBatchModal('${b.id}')" class="px-3.5 py-2 rounded-xl border border-black/15 bg-white text-xs font-semibold text-ink-900">
+              Edit Batch / Photo
+            </button>
+            ${ev.Qs > 0 && ev.daysRemaining >= 0 && b.verificationStatus !== 'APPROVED' ? `
+              <button onclick="App.closeDrawer(); App.openVerificationModal('${b.id}')" class="px-4 py-2 rounded-xl bg-pine-900 text-white text-xs font-semibold">
+                Verify &amp; List Surplus (${ev.Qs} ${b.unit})
+              </button>
+            ` : `
+              <button onclick="App.closeDrawer()" class="px-4 py-2 rounded-xl bg-pine-900 text-white text-xs font-semibold">Close</button>
+            `}
+          </div>
+        `);
+      },
+
+      handlePhotoUpload(inputEl) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          this.uploadedPhotoDataUrl = ev.target.result;
+          const imgPreview = document.getElementById('ModalLiveStockImg');
+          if (imgPreview) imgPreview.src = this.uploadedPhotoDataUrl;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      openBatchModal(batchId = null) {
+        this.uploadedPhotoDataUrl = null;
+        const existing = batchId ? this.db.batches.find(b => b.id === batchId) : null;
+        const categories = ['Produce', 'Dairy & Eggs', 'Meat & Poultry', 'Seafood', 'Bakery & Pastry', 'Dry Goods'];
+        const units = ['kg', 'L', 'units', 'g'];
+        const storages = ['Chilled (4°C)', 'Cold Storage (2°C)', 'Deep Chilled (0°C–2°C)', 'Cool Ventilated (16°C)', 'Dry Ambient (20°C)'];
+        const defaultHist = existing ? existing.consumptionHistory.map(h => h.qty).join(', ') : '6.5, 7.0, 6.5, 6.5';
+        const previewImg = existing ? Utils.resolvePhoto(existing.itemName, existing.category, existing.imageUrl) : STOCK_PHOTO_LIBRARY.tomato;
+
+        this.openModal(`
+          <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08] flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-xl text-ink-950">${existing ? 'Edit Kitchen Batch & Photo' : 'Log New Kitchen Batch'}</h3>
+              <p class="text-xs text-ink-500">Enter stock quantities, wholesale cost, asking rate, or generate a live AI photo</p>
+            </div>
+            <button onclick="App.closeModal()" class="p-1.5 rounded-xl hover:bg-black/5 text-ink-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="App.saveBatchForm(event, '${existing ? existing.id : ''}')" class="p-6 space-y-4 text-xs">
+            <div class="flex items-center space-x-4 p-3.5 bg-[#F8F7F4] rounded-2xl border border-black/10">
+              <img id="ModalLiveStockImg" src="${previewImg}" onerror="this.src=Utils.fallbackImgDataUri('Batch Photo')" class="w-20 h-20 rounded-xl object-cover border border-black/10 shrink-0" />
+              <div class="flex-1 min-w-0 space-y-2">
+                <label class="block font-bold text-ink-900">Ingredient Name</label>
+                <input
+                  name="itemName"
+                  required
+                  value="${existing ? Utils.escape(existing.itemName) : 'Roma Vine Tomatoes (Grade-A)'}"
+                  oninput="if(!App.uploadedPhotoDataUrl) document.getElementById('ModalLiveStockImg').src = Utils.resolvePhoto(this.value, '')"
+                  class="w-full border border-black/15 rounded-xl px-3 py-2 bg-white font-medium"
+                />
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    id="ModalAiGenBtn"
+                    onclick="App.triggerModalAIPhoto()"
+                    class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-pine-900 text-white text-[11px] font-semibold hover:bg-pine-800 transition"
+                  >
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+                    <span>AI Generate Photo</span>
+                  </button>
+                  <label class="cursor-pointer inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg border border-black/15 bg-white text-[11px] font-semibold text-ink-700 hover:bg-black/5">
+                    <i data-lucide="upload" class="w-3 h-3"></i>
+                    <span>Upload Photo</span>
+                    <input type="file" accept="image/*" onchange="App.handlePhotoUpload(this)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Category</label>
+                <select name="category" class="w-full border border-black/15 rounded-xl px-2.5 py-2 bg-white">
+                  ${categories.map(c => `<option value="${c}" ${existing && existing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Batch Code</label>
+                <input name="batchCode" required value="${existing ? Utils.escape(existing.batchCode) : `B-2026-${Math.floor(110 + Math.random()*800)}`}" class="w-full font-mono border border-black/15 rounded-xl px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Available Qty</label>
+                <input type="number" step="0.5" min="1" name="availableQty" required value="${existing ? existing.availableQty : '120'}" class="w-full font-mono border border-black/15 rounded-xl px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Unit</label>
+                <select name="unit" class="w-full border border-black/15 rounded-xl px-2.5 py-2 bg-white">
+                  ${units.map(u => `<option value="${u}" ${existing && existing.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Wholesale (₹/unit)</label>
+                <input type="number" step="1" min="1" name="costPerUnit" required value="${existing ? existing.costPerUnit : '42'}" class="w-full font-mono border border-black/15 rounded-xl px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-sage-800 mb-1">Asking (₹/unit)</label>
+                <input type="number" step="1" min="1" name="askingPricePerUnit" required value="${existing ? existing.askingPricePerUnit : '12'}" class="w-full font-mono font-bold border border-emerald-600 rounded-xl px-2.5 py-2 bg-white text-sage-800" />
+              </div>
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Safe Deadline</label>
+                <input type="date" name="expiryDate" required value="${existing ? existing.expiryDate : '2026-11-24'}" class="w-full font-mono border border-black/15 rounded-xl px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-ink-700 mb-1">Storage Regime</label>
+                <select name="storageCondition" class="w-full border border-black/15 rounded-xl px-2.5 py-2 bg-white">
+                  ${storages.map(s => `<option value="${s}" ${existing && existing.storageCondition === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-ink-700 mb-1">Historical Daily Draws (comma-separated)</label>
+              <input name="historyCsv" value="${defaultHist}" class="w-full font-mono border border-black/15 rounded-xl px-3 py-2 bg-white" />
+            </div>
+
+            <div class="pt-2 flex justify-end space-x-2">
+              <button type="button" onclick="App.closeModal()" class="px-4 py-2 rounded-xl border border-black/15 font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine-900 text-white font-semibold">Save Batch</button>
+            </div>
+          </form>
+        `, 'max-w-xl');
+      },
+
+      saveBatchForm(e, existingId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const itemName = fd.get('itemName').trim();
+        const category = fd.get('category');
+        const batchCode = fd.get('batchCode').trim();
+        const availableQty = parseFloat(fd.get('availableQty'));
+        const unit = fd.get('unit');
+        const costPerUnit = parseFloat(fd.get('costPerUnit')) || 42;
+        const askingPricePerUnit = parseFloat(fd.get('askingPricePerUnit')) || 12;
+        const expiryDate = fd.get('expiryDate');
+        const storageCondition = fd.get('storageCondition');
+        const imageUrl = this.uploadedPhotoDataUrl || Utils.resolvePhoto(itemName, category);
+
+        const rawHist = fd.get('historyCsv').trim();
+        const parsedNums = rawHist ? rawHist.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n >= 0) : [6, 6, 6];
+        const consumptionHistory = parsedNums.map((q, idx) => ({
+          date: Utils.addDays(REF_TODAY, -(parsedNums.length - idx)),
+          qty: q,
+          note: 'Kitchen service draw'
+        }));
+
+        if (existingId) {
+          const b = this.db.batches.find(x => x.id === existingId);
+          if (!b) return;
+          Object.assign(b, { itemName, category, batchCode, availableQty, unit, costPerUnit, askingPricePerUnit, expiryDate, storageCondition, imageUrl, consumptionHistory });
+          const linked = this.db.listings.find(l => l.batchId === b.id);
+          if (linked) {
+            Object.assign(linked, { itemName, imageUrl, originalCostPerUnit: costPerUnit, askingPricePerUnit });
+          }
+          this.toast(`Updated ${itemName}.`, 'success');
+        } else {
+          const newBatch = {
+            id: Utils.uid('BAT'),
+            businessId: this.currentUser.businessId,
+            itemName, category, batchCode, imageUrl,
+            availableQty, initialQty: availableQty, unit,
+            costPerUnit, askingPricePerUnit,
+            dateReceived: REF_TODAY, expiryDate, storageCondition,
+            supplier: 'Direct Hospitality Wholesale',
+            fallbackDailyRate: parsedNums[0] || 6,
+            consumptionHistory,
+            verificationStatus: 'UNVERIFIED',
+            verifiedBy: null, verifiedAt: null, verificationNotes: null,
+            approvedSurplusQty: 0
+          };
+          const ev = IntelligenceEngine.evaluateBatch(newBatch);
+          if (ev.daysRemaining < 0) newBatch.verificationStatus = 'REJECTED_EXPIRED';
+          this.db.batches.unshift(newBatch);
+          this.logAudit('BATCH_ADDED', `Added ${itemName} (${availableQty} ${unit}). Forecasted surplus: ${ev.Qs} ${unit}.`);
+          this.toast(`Added ${itemName}. Predicted surplus: ${ev.Qs} ${unit}.`, 'success');
+        }
+
+        this.uploadedPhotoDataUrl = null;
+        this.saveDb();
+        this.closeModal();
+        this.navigate(this.currentPage);
+      },
+
+      submitDailyUsage(e, batchId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const usedQty = parseFloat(fd.get('usedQty'));
+        const note = fd.get('note').trim();
+        const b = this.db.batches.find(x => x.id === batchId);
+        if (!b || isNaN(usedQty) || usedQty <= 0 || usedQty > b.availableQty) {
+          this.toast('Invalid draw quantity.', 'error');
+          return;
+        }
+        b.availableQty = +(b.availableQty - usedQty).toFixed(1);
+        b.consumptionHistory.push({ date: REF_TODAY, qty: usedQty, note });
+        this.saveDb();
+        this.openBatchInspector(batchId);
+        this.navigate(this.currentPage);
+        this.toast(`Logged ${usedQty} ${b.unit} usage draw.`, 'success');
+      },
+
+      openVerificationModal(batchId) {
+        const b = this.db.batches.find(x => x.id === batchId);
+        if (!b) return;
+        const ev = IntelligenceEngine.evaluateBatch(b);
+        if (ev.daysRemaining < 0) {
+          this.toast('Expired batches cannot be approved for redistribution.', 'error');
+          return;
+        }
+        const defaultQty = ev.Qs > 0 ? ev.Qs : ev.Qa;
+
+        this.openModal(`
+          <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08] flex items-center justify-between">
+            <div>
+              <h3 class="font-serif text-xl text-ink-950">Quality &amp; Safety Sign-Off</h3>
+              <p class="text-xs text-ink-500">${Utils.escape(b.itemName)} (${b.batchCode})</p>
+            </div>
+            <button onclick="App.closeModal()" class="p-1.5 rounded-xl hover:bg-black/5 text-ink-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="App.submitVerificationDecision(event, '${b.id}')" class="p-6 space-y-4 text-xs">
+            <div class="grid grid-cols-3 gap-3 p-3.5 bg-[#F8F7F4] rounded-2xl border border-black/10">
+              <div>
+                <label class="block text-ink-500 mb-1">Approve Qty (${b.unit})</label>
+                <input type="number" step="0.5" min="1" max="${ev.Qa}" name="approvedQty" required value="${defaultQty}" class="w-full font-mono font-bold border border-black/15 rounded-xl px-2.5 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block text-ink-500 mb-1">Wholesale Rate</label>
+                <input disabled value="₹${ev.costPerUnit}/${b.unit}" class="w-full font-mono border border-black/10 rounded-xl px-2.5 py-2 bg-black/[0.04] text-ink-500" />
+              </div>
+              <div>
+                <label class="block font-bold text-sage-800 mb-1">Asking (₹/${b.unit})</label>
+                <input type="number" step="1" min="1" max="${ev.costPerUnit}" name="askingPricePerUnit" required value="${ev.askingPricePerUnit}" class="w-full font-mono font-bold border border-emerald-600 rounded-xl px-2.5 py-2 bg-white text-sage-800" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5 border border-black/10 rounded-2xl p-4">
+              <div class="font-bold text-ink-950">Mandatory Kitchen Inspection Checklist</div>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" name="chk1" checked class="w-4 h-4 accent-pine-900" />
+                <span>Physical stock weight (${ev.Qa} ${b.unit}) and batch code verified</span>
+              </label>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" name="chk2" checked class="w-4 h-4 accent-pine-900" />
+                <span>Cold-chain / storage maintained at <strong>${Utils.escape(b.storageCondition)}</strong></span>
+              </label>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" name="chk3" checked class="w-4 h-4 accent-pine-900" />
+                <span>Sealed, uncontaminated, and within safe deadline (${b.expiryDate})</span>
+              </label>
+            </div>
+
+            <input type="hidden" name="decision" id="VerifyDecisionField" value="APPROVE" />
+
+            <div class="flex items-center justify-between pt-2">
+              <button type="submit" onclick="document.getElementById('VerifyDecisionField').value='REJECT'" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-semibold">
+                Quarantine Batch
+              </button>
+              <div class="flex space-x-2">
+                <button type="button" onclick="App.closeModal()" class="px-4 py-2 rounded-xl border border-black/15 font-semibold">Cancel</button>
+                <button type="submit" onclick="document.getElementById('VerifyDecisionField').value='APPROVE'" class="px-5 py-2 rounded-xl bg-pine-900 text-white font-semibold">
+                  Approve &amp; Publish
+                </button>
+              </div>
+            </div>
+          </form>
+        `);
+      },
+
+      submitVerificationDecision(e, batchId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const decision = fd.get('decision');
+        const b = this.db.batches.find(x => x.id === batchId);
+        if (!b) return;
+
+        if (decision === 'REJECT') {
+          b.verificationStatus = 'REJECTED';
+          b.verifiedBy = this.currentUser.name;
+          b.verifiedAt = `${REF_TODAY} 09:15`;
+          b.approvedSurplusQty = 0;
+          this.saveDb();
+          this.closeModal();
+          this.navigate(this.currentPage);
+          this.toast(`Quarantined ${b.itemName}.`, 'warning');
+          return;
+        }
+
+        if (!fd.get('chk1') || !fd.get('chk2') || !fd.get('chk3')) {
+          this.toast('Please complete all 3 food-safety checks.', 'error');
+          return;
+        }
+
+        const approvedQty = parseFloat(fd.get('approvedQty'));
+        const askingPricePerUnit = parseFloat(fd.get('askingPricePerUnit')) || b.askingPricePerUnit;
+        b.verificationStatus = 'APPROVED';
+        b.verifiedBy = this.currentUser.name;
+        b.verifiedAt = `${REF_TODAY} 09:15`;
+        b.approvedSurplusQty = approvedQty;
+        b.askingPricePerUnit = askingPricePerUnit;
+
+        this.db.listings.unshift({
+          id: Utils.uid('LST'),
+          batchId: b.id,
+          businessId: b.businessId,
+          itemName: b.itemName,
+          category: b.category,
+          batchCode: b.batchCode,
+          imageUrl: Utils.resolvePhoto(b.itemName, b.category, b.imageUrl),
+          initialApprovedQty: approvedQty,
+          availableQty: approvedQty,
+          allocatedQty: 0,
+          unit: b.unit,
+          originalCostPerUnit: b.costPerUnit,
+          askingPricePerUnit,
+          expiryDate: b.expiryDate,
+          storageCondition: b.storageCondition,
+          collectionWindow: '08:00 - 19:00 (Loading Bay B)',
+          listedAt: `${REF_TODAY} 09:15`,
+          status: 'ACTIVE',
+          ColdChainRequired: b.storageCondition.toLowerCase().includes('chill') || b.storageCondition.toLowerCase().includes('cold'),
+          verifiedBy: this.currentUser.name
+        });
+
+        this.logAudit('SURPLUS_APPROVED', `Approved ${approvedQty} ${b.unit} ${b.itemName} at ₹${askingPricePerUnit}/${b.unit}.`);
+        this.saveDb();
+        this.closeModal();
+        this.navigate('marketplace');
+        this.toast(`Published ${b.itemName} to the Surplus Exchange!`, 'success');
+      },
+
+      openRequestListingModal(listingId, preselectedRecipientId = null) {
+        const l = this.db.listings.find(x => x.id === listingId);
+        if (!l) return;
+        const seller = this.db.businesses.find(b => b.id === l.businessId);
+        const pr = IntelligenceEngine.pricingForListing(l);
+        const matches = IntelligenceEngine.matchRecipientsForListing(l, this.db);
+        const targetRecipient = preselectedRecipientId
+          ? this.db.businesses.find(b => b.id === preselectedRecipientId)
+          : (this.currentUser.role === 'RECIPIENT' ? this.getActiveBusiness() : matches[0].recipient);
+
+        const defaultQty = l.availableQty;
+        const photoUrl = Utils.resolvePhoto(l.itemName, l.category, l.imageUrl);
+
+        this.openModal(`
+          <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08] flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <img src="${photoUrl}" class="w-11 h-11 rounded-xl object-cover border border-black/10" />
+              <div>
+                <h3 class="font-serif text-xl text-ink-950 leading-none">${Utils.escape(l.itemName)}</h3>
+                <p class="text-xs text-ink-500 mt-1">${Utils.escape(seller ? seller.name : '')} &rarr; ${Utils.escape(targetRecipient ? targetRecipient.name : '')}</p>
+              </div>
+            </div>
+            <button onclick="App.closeModal()" class="p-1.5 rounded-xl hover:bg-black/5 text-ink-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="App.submitRecipientRequest(event, '${l.id}', '${targetRecipient ? targetRecipient.id : 'BIZ-R1'}')" class="p-6 space-y-4 text-xs">
+            <div class="grid grid-cols-2 divide-x divide-black/10 border border-black/10 rounded-2xl p-3.5 bg-[#F8F7F4]">
+              <div class="pr-3">
+                <div class="text-ink-500">Market Wholesale Cost</div>
+                <div class="font-mono text-base font-bold text-ink-500 line-through mt-0.5">₹${pr.wholesale}/${l.unit}</div>
+              </div>
+              <div class="pl-3">
+                <div class="text-sage-800 font-semibold">Second Serving Asking Rate</div>
+                <div class="font-mono text-base font-bold text-sage-800 mt-0.5">₹${pr.ask}/${l.unit} (${pr.savingsPct}% OFF)</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-ink-900 mb-1">Quantity (Max ${l.availableQty} ${l.unit})</label>
+                <input id="ModalOrderQty" type="number" step="0.5" min="1" max="${l.availableQty}" name="requestedQty" required value="${defaultQty}" oninput="App.updateModalSavingsPreview(${pr.wholesale}, ${pr.ask})" class="w-full font-mono font-bold text-sm border border-pine-900 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-ink-900 mb-1">Pickup Window</label>
+                <input name="pickupTimeSlot" required value="${REF_TODAY} 15:30" class="w-full font-mono border border-black/15 rounded-xl px-3 py-2 bg-white" />
+              </div>
+            </div>
+
+            <div id="ModalOrderSavingsBox" class="p-4 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-between">
+              <div>
+                <div class="text-sage-900 font-bold text-sm">Order Total: <span class="font-mono">${Utils.formatINR(defaultQty * pr.ask)}</span></div>
+                <div class="text-[11px] text-sage-800">Regular Wholesale: <span class="line-through font-mono">${Utils.formatINR(defaultQty * pr.wholesale)}</span></div>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-white text-sage-900 font-mono font-bold text-xs shadow-sm">
+                SAVE ${Utils.formatINR(defaultQty * pr.savingsPerUnit)} (${pr.savingsPct}%)
+              </span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-ink-700 mb-1">Cold-Chain / Pickup Vehicle</label>
+              <input name="transportMode" required value="${Utils.escape(targetRecipient ? targetRecipient.collectionPref : 'Insulated Chiller Van')}" class="w-full border border-black/15 rounded-xl px-3 py-2 bg-white" />
+            </div>
+
+            <div class="pt-2 flex justify-end space-x-2">
+              <button type="button" onclick="App.closeModal()" class="px-4 py-2 rounded-xl border border-black/15 font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine-900 text-white font-semibold">Confirm Order</button>
+            </div>
+          </form>
+        `);
+      },
+
+      updateModalSavingsPreview(wholesale, ask) {
+        const qtyEl = document.getElementById('ModalOrderQty');
+        const box = document.getElementById('ModalOrderSavingsBox');
+        if (!qtyEl || !box) return;
+        const qty = Math.max(0, parseFloat(qtyEl.value) || 0);
+        const totalAsk = Math.round(qty * ask);
+        const totalWholesale = Math.round(qty * wholesale);
+        const saved = Math.max(0, totalWholesale - totalAsk);
+        const pct = wholesale > 0 ? Math.round(((wholesale - ask) / wholesale) * 100) : 0;
+
+        box.innerHTML = `
+          <div>
+            <div class="text-sage-900 font-bold text-sm">Order Total: <span class="font-mono">${Utils.formatINR(totalAsk)}</span></div>
+            <div class="text-[11px] text-sage-800">Regular Wholesale: <span class="line-through font-mono">${Utils.formatINR(totalWholesale)}</span></div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-white text-sage-900 font-mono font-bold text-xs shadow-sm">
+            SAVE ${Utils.formatINR(saved)} (${pct}%)
+          </span>
+        `;
+      },
+
+      submitRecipientRequest(e, listingId, recipientBizId) {
+        e.preventDefault();
+        const l = this.db.listings.find(x => x.id === listingId);
+        if (!l || l.status !== 'ACTIVE') return;
+        const fd = new FormData(e.target);
+        const requestedQty = parseFloat(fd.get('requestedQty'));
+        if (isNaN(requestedQty) || requestedQty <= 0 || requestedQty > l.availableQty) {
+          this.toast(`Quantity must be between 1 and ${l.availableQty} ${l.unit}.`, 'error');
+          return;
+        }
+        const recBiz = this.db.businesses.find(b => b.id === recipientBizId) || this.db.businesses.find(b => b.type === 'RECIPIENT');
+        const pr = IntelligenceEngine.pricingForListing(l);
+
+        const req = {
+          id: Utils.uid('REQ'),
+          listingId: l.id,
+          batchId: l.batchId,
+          hotelBizId: l.businessId,
+          recipientBizId: recBiz.id,
+          itemName: l.itemName,
+          category: l.category,
+          imageUrl: l.imageUrl,
+          requestedQty,
+          unit: l.unit,
+          originalCostPerUnit: pr.wholesale,
+          askingPricePerUnit: pr.ask,
+          status: 'PENDING',
+          requestedAt: `${REF_TODAY} 09:30`,
+          updatedAt: `${REF_TODAY} 09:30`,
+          pickupTimeSlot: fd.get('pickupTimeSlot').trim(),
+          transportMode: fd.get('transportMode').trim(),
+          dispatchCode: `DSP-${Math.floor(1000 + Math.random()*8999)}`
+        };
+
+        this.db.requests.unshift(req);
+        this.logAudit('ORDER_SUBMITTED', `${recBiz.name} ordered ${requestedQty} ${l.unit} ${l.itemName}.`);
+        this.saveDb();
+        this.closeModal();
+        this.navigate('requests');
+        this.toast(`Order ${req.id} submitted!`, 'success');
+      },
+
+      updateRequestStatus(requestId, newStatus) {
+        const req = this.db.requests.find(r => r.id === requestId);
+        if (!req) return;
+        const listing = this.db.listings.find(l => l.id === req.listingId);
+        const batch = this.db.batches.find(b => b.id === req.batchId);
+        const prevStatus = req.status;
+
+        if (prevStatus === 'PENDING' && newStatus === 'ACCEPTED') {
+          if (!listing || listing.availableQty < req.requestedQty) {
+            this.toast(`Insufficient listing quantity (${listing ? listing.availableQty : 0} ${req.unit} left).`, 'error');
+            return;
+          }
+          listing.availableQty = +(listing.availableQty - req.requestedQty).toFixed(1);
+          listing.allocatedQty = +(listing.allocatedQty + req.requestedQty).toFixed(1);
+          if (listing.availableQty === 0) listing.status = 'FULLY_ALLOCATED';
+        }
+
+        if (['ACCEPTED', 'READY_FOR_COLLECTION', 'IN_TRANSIT'].includes(prevStatus) && (newStatus === 'CANCELLED' || newStatus === 'REJECTED')) {
+          if (listing) {
+            listing.availableQty = +(listing.availableQty + req.requestedQty).toFixed(1);
+            listing.allocatedQty = Math.max(0, +(listing.allocatedQty - req.requestedQty).toFixed(1));
+            if (listing.availableQty > 0) listing.status = 'ACTIVE';
+          }
+        }
+
+        if (newStatus === 'COMPLETED' && prevStatus !== 'COMPLETED') {
+          if (batch) {
+            batch.availableQty = Math.max(0, +(batch.availableQty - req.requestedQty).toFixed(1));
+          }
+          if (listing && listing.availableQty === 0) listing.status = 'COMPLETED';
+        }
+
+        req.status = newStatus;
+        req.updatedAt = `${REF_TODAY} 09:40`;
+        this.logAudit(`ORDER_${newStatus}`, `Order ${req.id} (${req.requestedQty} ${req.unit} ${req.itemName}) marked ${newStatus}.`);
+        this.saveDb();
+        this.syncNavigation();
+        this.navigate(this.currentPage);
+        this.toast(`Order ${req.id} marked ${newStatus.replace(/_/g, ' ')}.`, 'success');
+      },
+
+      openCsvImportModal() {
+        const sampleCsv = `itemName,category,batchCode,availableQty,unit,costPerUnit,askingPricePerUnit,expiryDate,storageCondition,dailyAvg\nNorwegian Atlantic Salmon,Seafood,B-2026-118,60,kg,1450,680,2026-11-19,Deep Chilled (0°C),6\nOoty Baby Carrots,Produce,B-2026-119,95,kg,80,28,2026-11-22,Chilled (4°C),8`;
+        this.openModal(`
+          <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08] flex items-center justify-between">
+            <h3 class="font-serif text-xl text-ink-950">Bulk CSV Batch Import</h3>
+            <button onclick="App.closeModal()" class="p-1.5 rounded-xl hover:bg-black/5 text-ink-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form onsubmit="App.processCsvImport(event)" class="p-6 space-y-4 text-xs">
+            <textarea name="csvText" rows="5" class="w-full font-mono text-[11px] border border-black/15 rounded-xl p-3">${sampleCsv}</textarea>
+            <div class="flex justify-end space-x-2">
+              <button type="button" onclick="App.closeModal()" class="px-4 py-2 rounded-xl border border-black/15 font-semibold">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-pine-900 text-white font-semibold">Import Batches</button>
+            </div>
+          </form>
+        `, 'max-w-xl');
+      },
+
+      processCsvImport(e) {
+        e.preventDefault();
+        const lines = new FormData(e.target).get('csvText').trim().split('\n').map(l => l.trim()).filter(Boolean);
+        let count = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const [itemName, category, batchCode, qtyStr, unit, costStr, askStr, expiryDate, storageCondition, dailyAvgStr] = lines[i].split(',').map(s => s.trim());
+          const availableQty = parseFloat(qtyStr);
+          if (!itemName || isNaN(availableQty)) continue;
+          const dailyAvg = parseFloat(dailyAvgStr) || 6;
+          this.db.batches.unshift({
+            id: Utils.uid('BAT'),
+            businessId: this.currentUser.businessId,
+            itemName,
+            category: category || 'Produce',
+            batchCode: batchCode || Utils.uid('B-2026'),
+            imageUrl: Utils.resolvePhoto(itemName, category),
+            availableQty,
+            initialQty: availableQty,
+            unit: unit || 'kg',
+            costPerUnit: parseFloat(costStr) || 120,
+            askingPricePerUnit: parseFloat(askStr) || 50,
+            dateReceived: REF_TODAY,
+            expiryDate: expiryDate || '2026-11-21',
+            storageCondition: storageCondition || 'Chilled (4°C)',
+            supplier: 'CSV Import',
+            fallbackDailyRate: dailyAvg,
+            consumptionHistory: [
+              { date: '2026-11-13', qty: dailyAvg, note: 'CSV historical log' },
+              { date: '2026-11-14', qty: dailyAvg, note: 'CSV historical log' }
+            ],
+            verificationStatus: 'UNVERIFIED',
+            verifiedBy: null, verifiedAt: null, verificationNotes: null,
+            approvedSurplusQty: 0
+          });
+          count++;
+        }
+        this.saveDb();
+        this.closeModal();
+        this.navigate('inventory');
+        this.toast(`Imported ${count} batches.`, 'success');
+      },
+
+      openAuditModal() {
+        this.openModal(`
+          <div class="px-6 py-4 bg-pine-950 text-white flex items-center justify-between">
+            <h3 class="font-serif text-xl">Food Safety &amp; Operational Audit Trail</h3>
+            <button onclick="App.closeModal()" class="text-gray-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="p-6 space-y-3 text-xs max-h-[65vh] overflow-y-auto divide-y divide-black/[0.06]">
+            ${this.db.auditLogs.map(a => `
+              <div class="pt-3 first:pt-0 flex items-start justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#F4F2EE] border border-black/10 font-semibold mr-1.5">${a.action}</span>
+                  <span class="text-ink-900">${Utils.escape(a.details)}</span>
+                  <div class="text-[11px] text-ink-500 mt-0.5">${Utils.escape(a.actor)}</div>
+                </div>
+                <span class="font-mono text-[11px] text-ink-500 shrink-0">${a.timestamp}</span>
+              </div>
+            `).join('')}
+          </div>
+        `, 'max-w-2xl');
+      },
+
+      executeLiveE2ESimulation() {
+        const batchId = Utils.uid('BAT');
+        const listingId = Utils.uid('LST');
+        this.db.batches.unshift({
+          id: batchId,
+          businessId: 'BIZ-H1',
+          itemName: 'Ooty Baby Carrots (Harvest Crates)',
+          category: 'Produce',
+          batchCode: 'B-2026-E2E',
+          imageUrl: STOCK_PHOTO_LIBRARY.carrot,
+          availableQty: 80,
+          initialQty: 100,
+          unit: 'kg',
+          costPerUnit: 90,
+          askingPricePerUnit: 30,
+          dateReceived: '2026-11-14',
+          expiryDate: '2026-11-20',
+          storageCondition: 'Chilled (4°C)',
+          supplier: 'Ooty Growers Co-op',
+          fallbackDailyRate: 13.0,
+          consumptionHistory: [
+            { date: '2026-11-12', qty: 13.0, note: 'Banquet prep' },
+            { date: '2026-11-13', qty: 13.0, note: 'Main kitchen' },
+            { date: '2026-11-14', qty: 13.0, note: 'Buffet roast' }
+          ],
+          verificationStatus: 'APPROVED',
+          verifiedBy: 'Chef Arjun Mehta',
+          verifiedAt: `${REF_TODAY} 09:20`,
+          verificationNotes: '35 kg approved at ₹30/kg (67% off ₹90/kg wholesale).',
+          approvedSurplusQty: 35
+        });
+
+        this.db.listings.unshift({
+          id: listingId,
+          batchId,
+          businessId: 'BIZ-H1',
+          itemName: 'Ooty Baby Carrots (Harvest Crates)',
+          category: 'Produce',
+          batchCode: 'B-2026-E2E',
+          imageUrl: STOCK_PHOTO_LIBRARY.carrot,
+          initialApprovedQty: 35,
+          availableQty: 15,
+          allocatedQty: 20,
+          unit: 'kg',
+          originalCostPerUnit: 90,
+          askingPricePerUnit: 30,
+          expiryDate: '2026-11-20',
+          storageCondition: 'Chilled (4°C)',
+          collectionWindow: '08:00 - 19:00 (Loading Bay B)',
+          listedAt: `${REF_TODAY} 09:21`,
+          status: 'ACTIVE',
+          ColdChainRequired: true,
+          verifiedBy: 'Chef Arjun Mehta'
+        });
+
+        this.db.requests.unshift({
+          id: Utils.uid('REQ'),
+          listingId,
+          batchId,
+          hotelBizId: 'BIZ-H1',
+          recipientBizId: 'BIZ-R1',
+          itemName: 'Ooty Baby Carrots (Harvest Crates)',
+          category: 'Produce',
+          imageUrl: STOCK_PHOTO_LIBRARY.carrot,
+          requestedQty: 20,
+          unit: 'kg',
+          originalCostPerUnit: 90,
+          askingPricePerUnit: 30,
+          status: 'COMPLETED',
+          requestedAt: `${REF_TODAY} 09:22`,
+          updatedAt: `${REF_TODAY} 09:30`,
+          pickupTimeSlot: `${REF_TODAY} 11:30`,
+          transportMode: 'Anjappar Refrigerated Van #1',
+          dispatchCode: 'DSP-9901'
+        });
+
+        this.logAudit('E2E_SIMULATION', '100kg batch -> 65kg predicted use -> 35kg verified surplus -> 20kg transferred to Anjappar.');
+        this.saveDb();
+        this.syncNavigation();
+        this.navigate('marketplace');
+        this.toast('Live Deal Simulated: 35kg Ooty Baby Carrots listed, 20kg transferred!', 'success');
+      }
+    };
+
+    /*************************************************************************
+     * 7. UI STATUS PILLS
+     *************************************************************************/
+    const UI = {
+      statusBadge(status) {
+        const map = {
+          HEALTHY: ['bg-black/[0.05] text-ink-700 border-black/10', 'Healthy Stock'],
+          ATTENTION: ['bg-amber-50 text-amber-800 border-amber-200', 'Expiring Soon'],
+          POTENTIAL_SURPLUS: ['bg-amber-50 text-amber-900 border-amber-200', 'Surplus Predicted'],
+          AWAITING_VERIFICATION: ['bg-amber-100 text-amber-950 border-amber-300', 'Needs Sign-Off'],
+          APPROVED_SURPLUS: ['bg-sage-100 text-sage-900 border-sage-200', 'Verified & Live'],
+          EXPIRED: ['bg-red-50 text-red-700 border-red-200', 'Expired • Blocked'],
+          REJECTED: ['bg-red-50 text-red-700 border-red-200', 'Quarantined']
+        };
+        const [cls, label] = map[status] || ['bg-gray-100 text-gray-700 border-gray-200', status];
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${label}</span>`;
+      },
+
+      txStatusBadge(status) {
+        const map = {
+          PENDING: ['bg-amber-100 text-amber-950 border-amber-300', 'Awaiting Hotel Approval'],
+          ACCEPTED: ['bg-sage-100 text-sage-900 border-sage-200', 'Approved'],
+          READY_FOR_COLLECTION: ['bg-blue-50 text-blue-800 border-blue-200', 'Ready at Loading Bay'],
+          IN_TRANSIT: ['bg-purple-50 text-purple-800 border-purple-200', 'In Transit'],
+          COMPLETED: ['bg-pine-900 text-white border-pine-900', 'Completed'],
+          REJECTED: ['bg-red-50 text-red-700 border-red-200', 'Declined'],
+          CANCELLED: ['bg-gray-100 text-gray-500 border-gray-200', 'Cancelled']
+        };
+        const [cls, label] = map[status] || ['bg-gray-100 text-gray-700 border-gray-200', status];
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${label}</span>`;
+      }
+    };
+
+    /*************************************************************************
+     * 8. PAGE VIEWS (EDITORIAL WEB DESIGN + SCROLL REVEAL)
+     *************************************************************************/
+    const Views = {
+      // MARKETPLACE EXCHANGE (Hero Banner + Filter Bar + Visual Product Grid)
+      renderMarketplacePage() {
+        const role = App.currentUser.role;
+        const activeBiz = App.getActiveBusiness();
+        const search = App.filters.mktSearch.toLowerCase();
+        const catFilter = App.filters.mktCategory;
+        const categories = ['ALL', 'Produce', 'Dairy & Eggs', 'Meat & Poultry', 'Seafood', 'Bakery & Pastry'];
+
+        const listings = App.db.listings.filter(l => {
+          if (l.status !== 'ACTIVE' || l.availableQty <= 0) return false;
+          const sOk = !search || l.itemName.toLowerCase().includes(search) || l.category.toLowerCase().includes(search);
+          const cOk = catFilter === 'ALL' || l.category === catFilter;
+          return sOk && cOk;
+        });
+
+        return `
+          <div class="space-y-8">
+            <!-- Editorial Hero Banner -->
+            <section class="reveal-on-scroll rounded-3xl bg-pine-950 text-white p-6 sm:p-10 relative overflow-hidden border border-pine-800 shadow-lg">
+              <div class="max-w-2xl space-y-3 relative z-10">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-300 font-mono text-[11px] uppercase tracking-wider">
+                  <span>Chef-Verified Hospitality Surplus</span>
+                </div>
+                <h1 class="font-serif text-3xl sm:text-5xl tracking-tight text-white leading-[1.08]">
+                  Five-star kitchen ingredients at up to 70% below wholesale.
+                </h1>
+                <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                  Every lot is forecasted from daily hotel consumption logs, physically inspected for cold-chain safety, and matched with nearby commercial kitchens.
+                </p>
+              </div>
+              <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 relative z-10 text-xs text-gray-300">
+                <div class="flex flex-wrap items-center gap-6">
+                  <div><span class="text-gray-400">Active Lots:</span> <strong class="font-mono text-white ml-1">${listings.length} verified batches</strong></div>
+                  <div><span class="text-gray-400">Cold-Chain:</span> <strong class="font-mono text-emerald-300 ml-1">100% Temperature Logged</strong></div>
+                  <div><span class="text-gray-400">Viewing As:</span> <strong class="text-white ml-1">${Utils.escape(activeBiz ? activeBiz.name : '')}</strong></div>
+                </div>
+                ${role === 'HOTEL' ? `
+                  <button onclick="App.openBatchModal()" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-pine-950 font-bold text-xs transition">
+                    + Add Kitchen Batch
+                  </button>
+                ` : ''}
+              </div>
+            </section>
+
+            <!-- Category Pills & Search -->
+            <section class="reveal-on-scroll flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-center space-x-2 overflow-x-auto pb-1">
+                ${categories.map(c => `
+                  <button
+                    onclick="App.filters.mktCategory = '${c}'; App.navigate('marketplace')"
+                    class="px-4 py-2 rounded-full text-xs font-semibold transition shrink-0 ${
+                      catFilter === c
+                        ? 'bg-pine-900 text-white shadow-sm'
+                        : 'bg-white text-ink-700 hover:bg-black/5 border border-black/10'
+                    }"
+                  >${c === 'ALL' ? `All Verified Lots (${listings.length})` : c}</button>
+                `).join('')}
+              </div>
+
+              <div class="relative w-full md:w-72 shrink-0">
+                <i data-lucide="search" class="w-4 h-4 text-ink-500 absolute left-3.5 top-2.5"></i>
+                <input
+                  type="text"
+                  value="${Utils.escape(App.filters.mktSearch)}"
+                  oninput="App.filters.mktSearch = this.value; App.navigate('marketplace')"
+                  placeholder="Search tomatoes, cream, prawns..."
+                  class="w-full pl-10 pr-4 py-2 bg-white border border-black/15 rounded-full text-xs focus:outline-none focus:border-pine-900"
+                />
+              </div>
+            </section>
+
+            <!-- 3-Column Visual Product Grid -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${listings.map(l => {
+                const seller = App.db.businesses.find(b => b.id === l.businessId);
+                const pr = IntelligenceEngine.pricingForListing(l);
+                const daysLeft = Utils.daysUntil(l.expiryDate);
+                const matches = IntelligenceEngine.matchRecipientsForListing(l, App.db);
+                const myMatch = role === 'RECIPIENT'
+                  ? (matches.find(m => m.recipient.id === activeBiz.id) || matches[0])
+                  : matches[0];
+                const photoUrl = Utils.resolvePhoto(l.itemName, l.category, l.imageUrl);
+                const isGenerating = !!App.generatingPhotoIds[l.id];
+
+                return `
+                  <article class="reveal-on-scroll product-card bg-white rounded-3xl border border-black/[0.08] overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <!-- High-Impact Product Photo with Hover Zoom & AI Regenerate Button -->
+                      <div class="relative h-52 w-full bg-pine-950 overflow-hidden">
+                        <img
+                          src="${photoUrl}"
+                          onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(l.itemName)}')"
+                          alt="${Utils.escape(l.itemName)}"
+                          class="product-img w-full h-full object-cover ${isGenerating ? 'opacity-40 blur-sm' : ''}"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
+
+                        <!-- Top Badges -->
+                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
+                          <span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white font-mono text-[11px] font-medium">
+                            ${Utils.escape(l.category)}
+                          </span>
+                          <div class="flex items-center space-x-1.5">
+                            <button
+                              onclick="App.triggerLiveAIPhotoForListing('${l.id}', event)"
+                              title="Generate a fresh AI kitchen photo for this item using Gemini"
+                              class="px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-ink-950 font-mono text-[10px] font-bold flex items-center space-x-1 shadow-sm transition"
+                            >
+                              <i data-lucide="${isGenerating ? 'loader-2' : 'sparkles'}" class="w-3 h-3 text-emerald-700 ${isGenerating ? 'animate-spin' : ''}"></i>
+                              <span>${isGenerating ? 'Generating...' : 'AI Photo'}</span>
+                            </button>
+                            <span class="px-2.5 py-1 rounded-full bg-white text-ink-950 font-mono font-bold text-[11px] shadow-sm">
+                              ${daysLeft}d left
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Bottom Image Overlay: Seller & Quantity -->
+                        <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                          <div>
+                            <div class="text-[11px] text-emerald-300 font-medium">${Utils.escape(seller ? seller.name : '')}</div>
+                            <h3 class="font-serif text-2xl leading-tight text-white">${Utils.escape(l.itemName)}</h3>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Card Body: Pricing, Savings & Buyer Fit -->
+                      <div class="p-5 space-y-4">
+                        <div class="flex items-center justify-between text-xs text-ink-500">
+                          <span class="font-mono font-semibold text-ink-900">QTY: ${l.availableQty} ${l.unit} available</span>
+                          <span>${Utils.escape(l.storageCondition)}</span>
+                        </div>
+
+                        <!-- Side-by-Side Wholesale vs Asking Cost -->
+                        <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#F8F7F4] border border-black/[0.06]">
+                          <div>
+                            <div class="text-[11px] text-ink-500">Wholesale Cost</div>
+                            <div class="font-mono text-base font-semibold text-ink-500 line-through mt-0.5">₹${pr.wholesale}/${l.unit}</div>
+                          </div>
+                          <div class="border-l border-black/10 pl-3">
+                            <div class="text-[11px] text-sage-800 font-bold">Asking Price</div>
+                            <div class="font-mono text-lg font-extrabold text-sage-800 mt-0.5">₹${pr.ask}/${l.unit}</div>
+                          </div>
+                        </div>
+
+                        <!-- Instant Buyer Savings Pill -->
+                        <div class="px-3.5 py-2 rounded-xl bg-sage-100 border border-sage-200 flex items-center justify-between text-xs">
+                          <span class="font-bold text-sage-900">SAVE ${Utils.formatINR(pr.totalSavingsAvailable)}</span>
+                          <span class="font-mono font-bold text-sage-800">${pr.savingsPct}% BELOW WHOLESALE</span>
+                        </div>
+
+                        <!-- Self-Explanatory Buyer Match Line -->
+                        <div class="pt-1 flex items-center justify-between text-xs text-ink-700">
+                          <span class="truncate pr-2">
+                            ${role === 'RECIPIENT'
+                              ? `Kitchen Match: <strong>${myMatch.distanceKm} km away</strong>`
+                              : `Top Buyer: <strong>${Utils.escape(myMatch.recipient.name)}</strong> (${myMatch.distanceKm} km)`}
+                          </span>
+                          <button onclick="App.openMatchmakerDrawer('${l.id}')" class="font-mono font-bold text-emerald-700 hover:underline shrink-0">
+                            ${myMatch.matchScore}% Fit &rarr;
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Card Footer CTA -->
+                    <div class="px-5 pb-5 pt-1 flex items-center gap-2">
+                      <button
+                        onclick="App.openMatchmakerDrawer('${l.id}')"
+                        class="px-3.5 py-2.5 rounded-xl border border-black/15 hover:bg-black/5 text-xs font-semibold text-ink-900 transition"
+                      >
+                        Buyers (${matches.length})
+                      </button>
+                      <button
+                        onclick="App.openRequestListingModal('${l.id}', '${myMatch.recipient.id}')"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-pine-900 hover:bg-pine-800 text-white text-xs font-semibold transition shadow-sm"
+                      >
+                        ${role === 'RECIPIENT' ? 'Claim Lot & Save' : 'Allocate to Buyer'}
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </section>
+          </div>
+        `;
+      },
+
+      // KITCHEN INVENTORY & FORECASTING
+      renderInventoryPage() {
+        const biz = App.getActiveBusiness();
+        const myBatches = App.db.batches.filter(b => b.businessId === biz.id || App.currentUser.role === 'ADMIN');
+        const evaluated = myBatches.map(b => ({ batch: b, ev: IntelligenceEngine.evaluateBatch(b) }));
+
+        const totalStockVal = evaluated.filter(x => x.ev.daysRemaining >= 0).reduce((s, x) => s + x.ev.totalStockCost, 0);
+        const totalSurplusVal = evaluated.filter(x => x.ev.daysRemaining >= 0).reduce((s, x) => s + x.ev.surplusWholesaleValue, 0);
+        const totalRecoveryVal = evaluated.filter(x => x.ev.daysRemaining >= 0).reduce((s, x) => s + x.ev.surplusRecoveryAsk, 0);
+
+        return `
+          <div class="space-y-8">
+            <div class="reveal-on-scroll flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span class="font-mono text-xs uppercase tracking-widest text-emerald-800 font-semibold">Batch Consumption Intelligence</span>
+                <h1 class="font-serif text-3xl sm:text-4xl text-ink-950 mt-1">Kitchen Inventory &amp; Surplus Forecast</h1>
+              </div>
+              <div class="flex items-center space-x-2.5">
+                <button onclick="App.openCsvImportModal()" class="px-4 py-2.5 rounded-xl bg-white border border-black/15 text-xs font-semibold hover:bg-black/5 transition">
+                  Import CSV
+                </button>
+                <button onclick="App.openBatchModal()" class="px-4 py-2.5 rounded-xl bg-pine-900 text-white text-xs font-semibold hover:bg-pine-800 transition">
+                  + Log New Batch
+                </button>
+              </div>
+            </div>
+
+            <!-- Financial Summary Ribbon -->
+            <div class="reveal-on-scroll grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white p-5 rounded-2xl border border-black/[0.08]">
+                <div class="text-xs text-ink-500">Active Stock Valuation (Wholesale)</div>
+                <div class="font-mono text-2xl font-bold text-ink-950 mt-1">${Utils.formatINR(totalStockVal)}</div>
+                <div class="text-[11px] text-ink-500 mt-1">${evaluated.length} active kitchen batches</div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-black/[0.08]">
+                <div class="text-xs text-amber-800 font-semibold">Projected Surplus at Risk (Qs)</div>
+                <div class="font-mono text-2xl font-bold text-amber-700 mt-1">${Utils.formatINR(totalSurplusVal)}</div>
+                <div class="text-[11px] text-ink-500 mt-1">Calculated via Qs = MAX(0, Qa − Qc)</div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-black/[0.08]">
+                <div class="text-xs text-sage-800 font-semibold">Recoverable via B2B Exchange</div>
+                <div class="font-mono text-2xl font-bold text-sage-800 mt-1">${Utils.formatINR(totalRecoveryVal)}</div>
+                <div class="text-[11px] text-ink-500 mt-1">Direct recovery at asking prices</div>
+              </div>
+            </div>
+
+            <!-- Batch Ledger -->
+            <div class="reveal-on-scroll bg-white border border-black/[0.08] rounded-3xl overflow-x-auto shadow-sm">
+              <table class="w-full text-left border-collapse min-w-[920px] text-xs">
+                <thead class="bg-[#F4F2EE] text-ink-500 border-b border-black/[0.08] text-[11px] uppercase">
+                  <tr>
+                    <th class="py-3.5 px-5 font-semibold">Ingredient Batch</th>
+                    <th class="py-3.5 px-4 font-semibold">In Stock (Qa)</th>
+                    <th class="py-3.5 px-4 font-semibold">Predicted Use (Qc)</th>
+                    <th class="py-3.5 px-4 font-semibold">Surplus (Qs)</th>
+                    <th class="py-3.5 px-4 font-semibold">Wholesale vs. Asking</th>
+                    <th class="py-3.5 px-4 font-semibold">Status</th>
+                    <th class="py-3.5 px-5 text-right font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/[0.06]">
+                  ${evaluated.map(({ batch, ev }) => {
+                    const photoUrl = Utils.resolvePhoto(batch.itemName, batch.category, batch.imageUrl);
+                    return `
+                      <tr onclick="App.openBatchInspector('${batch.id}')" class="hover:bg-[#F8F7F4] cursor-pointer transition">
+                        <td class="py-4 px-5">
+                          <div class="flex items-center space-x-3.5">
+                            <img src="${photoUrl}" onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(batch.itemName)}')" class="w-12 h-12 rounded-xl object-cover border border-black/10 shrink-0" />
+                            <div>
+                              <div class="font-bold text-ink-950 text-sm">${Utils.escape(batch.itemName)}</div>
+                              <div class="font-mono text-[11px] text-ink-500">${batch.batchCode} • ${batch.category} • ${ev.daysRemaining < 0 ? 'Expired' : `${ev.daysRemaining}d left`}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-4 px-4 font-mono font-bold text-sm text-ink-950 whitespace-nowrap">${ev.Qa} ${batch.unit}</td>
+                        <td class="py-4 px-4 font-mono text-ink-700 whitespace-nowrap">
+                          <div>${ev.Qc} ${batch.unit}</div>
+                          <div class="text-[11px] text-ink-500">${ev.avgDailyRate} ${batch.unit}/day</div>
+                        </td>
+                        <td class="py-4 px-4 font-mono whitespace-nowrap">
+                          <div class="font-bold text-sm ${ev.Qs > 0 && ev.daysRemaining >= 0 ? 'text-amber-700' : 'text-ink-300'}">
+                            ${ev.daysRemaining < 0 ? '0' : ev.Qs} ${batch.unit}
+                          </div>
+                          ${ev.Qs > 0 && ev.daysRemaining >= 0 ? `<div class="text-[11px] text-ink-500">Value: ${Utils.formatINR(ev.surplusWholesaleValue)}</div>` : ''}
+                        </td>
+                        <td class="py-4 px-4 font-mono whitespace-nowrap">
+                          <div class="text-ink-500 line-through">₹${ev.costPerUnit}/${batch.unit}</div>
+                          <div class="text-sage-800 font-bold">₹${ev.askingPricePerUnit}/${batch.unit} (${ev.buyerDiscountPct}% off)</div>
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap">${UI.statusBadge(ev.status)}</td>
+                        <td class="py-4 px-5 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+                          ${ev.Qs > 0 && ev.daysRemaining >= 0 && batch.verificationStatus !== 'APPROVED' ? `
+                            <button onclick="App.openVerificationModal('${batch.id}')" class="px-3.5 py-2 rounded-xl bg-pine-900 hover:bg-pine-800 text-white font-semibold">
+                              Verify &amp; Publish
+                            </button>
+                          ` : `
+                            <button onclick="App.openBatchInspector('${batch.id}')" class="px-3.5 py-2 rounded-xl border border-black/15 hover:bg-black/5 text-ink-900 font-semibold">
+                              Inspect
+                            </button>
+                          `}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      // QUALITY SIGN-OFF QUEUE
+      renderVerificationPage() {
+        const biz = App.getActiveBusiness();
+        const myBatches = App.db.batches.filter(b => b.businessId === biz.id);
+        const evaluated = myBatches.map(b => ({ batch: b, ev: IntelligenceEngine.evaluateBatch(b) }));
+        const queue = evaluated.filter(x => x.ev.Qs > 0 && x.ev.daysRemaining >= 0 && x.batch.verificationStatus === 'UNVERIFIED');
+        const history = evaluated.filter(x => x.batch.verificationStatus !== 'UNVERIFIED');
+
+        return `
+          <div class="space-y-8">
+            <div class="reveal-on-scroll">
+              <span class="font-mono text-xs uppercase tracking-widest text-emerald-800 font-semibold">Mandatory Safety Gate</span>
+              <h1 class="font-serif text-3xl sm:text-4xl text-ink-950 mt-1">Staff Quality &amp; Cold-Chain Sign-Off</h1>
+            </div>
+
+            <div class="reveal-on-scroll bg-white border border-black/[0.08] rounded-3xl overflow-hidden shadow-sm">
+              <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08]">
+                <h2 class="text-sm font-bold text-ink-950">Batches Awaiting Physical Inspection (${queue.length})</h2>
+              </div>
+              ${queue.length === 0 ? `
+                <div class="p-10 text-center text-xs text-ink-500">All forecasted surplus batches have been verified.</div>
+              ` : `
+                <div class="divide-y divide-black/[0.06]">
+                  ${queue.map(({ batch, ev }) => {
+                    const photoUrl = Utils.resolvePhoto(batch.itemName, batch.category, batch.imageUrl);
+                    return `
+                      <div class="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-start space-x-4">
+                          <img src="${photoUrl}" onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(batch.itemName)}')" class="w-20 h-20 rounded-2xl object-cover border border-black/10 shrink-0" />
+                          <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                              <span class="font-serif text-2xl text-ink-950">${Utils.escape(batch.itemName)}</span>
+                              <span class="font-mono text-xs text-ink-500">${batch.batchCode}</span>
+                            </div>
+                            <p class="text-xs text-ink-700">${Utils.escape(ev.explanation)}</p>
+                            <div class="font-mono text-xs text-sage-800 font-bold pt-1">
+                              Wholesale: ₹${ev.costPerUnit}/${batch.unit} &rarr; Proposed Asking: ₹${ev.askingPricePerUnit}/${batch.unit} (${ev.buyerDiscountPct}% buyer savings)
+                            </div>
+                          </div>
+                        </div>
+                        <button onclick="App.openVerificationModal('${batch.id}')" class="px-5 py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-white text-xs font-semibold shrink-0">
+                          Inspect &amp; Approve (${ev.Qs} ${batch.unit})
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="reveal-on-scroll bg-white border border-black/[0.08] rounded-3xl overflow-x-auto shadow-sm">
+              <div class="px-6 py-4 bg-[#F4F2EE] border-b border-black/[0.08] text-xs font-bold text-ink-950">
+                Completed Verification &amp; Quarantine Ledger
+              </div>
+              <table class="w-full text-left border-collapse text-xs min-w-[720px]">
+                <thead class="border-b border-black/[0.08] text-ink-500 text-[11px] uppercase">
+                  <tr>
+                    <th class="py-3 px-5">Batch</th>
+                    <th class="py-3 px-4">Outcome</th>
+                    <th class="py-3 px-4">Approved Qty &amp; Asking Rate</th>
+                    <th class="py-3 px-4">Inspector</th>
+                    <th class="py-3 px-5">Notes</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/[0.06]">
+                  ${history.map(({ batch, ev }) => `
+                    <tr>
+                      <td class="py-3.5 px-5 font-bold text-ink-950">${Utils.escape(batch.itemName)} <span class="font-mono text-ink-500 font-normal">(${batch.batchCode})</span></td>
+                      <td class="py-3.5 px-4">${UI.statusBadge(ev.status)}</td>
+                      <td class="py-3.5 px-4 font-mono">${batch.approvedSurplusQty > 0 ? `${batch.approvedSurplusQty} ${batch.unit} @ ₹${batch.askingPricePerUnit}/${batch.unit}` : '0 (Quarantined)'}</td>
+                      <td class="py-3.5 px-4">${Utils.escape(batch.verifiedBy || 'System')}</td>
+                      <td class="py-3.5 px-5 text-ink-500">${Utils.escape(batch.verificationNotes || '')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      // ORDERS & DISPATCH
+      renderRequestsPage() {
+        const role = App.currentUser.role;
+        const biz = App.getActiveBusiness();
+        const requests = App.db.requests.filter(r => {
+          if (role === 'ADMIN') return true;
+          if (role === 'HOTEL') return r.hotelBizId === biz.id;
+          return r.recipientBizId === biz.id;
+        });
+
+        return `
+          <div class="space-y-6">
+            <div class="reveal-on-scroll">
+              <span class="font-mono text-xs uppercase tracking-widest text-emerald-800 font-semibold">Live Fulfilment &amp; Handover</span>
+              <h1 class="font-serif text-3xl sm:text-4xl text-ink-950 mt-1">Orders &amp; Cold-Chain Dispatch</h1>
+            </div>
+
+            <div class="reveal-on-scroll bg-white border border-black/[0.08] rounded-3xl shadow-sm overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[880px] text-xs">
+                <thead class="bg-[#F4F2EE] text-ink-500 border-b border-black/[0.08] text-[11px] uppercase">
+                  <tr>
+                    <th class="py-3.5 px-5 font-semibold">Order &amp; Ingredient</th>
+                    <th class="py-3.5 px-4 font-semibold">Hotel Seller &rarr; Buyer Kitchen</th>
+                    <th class="py-3.5 px-4 font-semibold">Quantity</th>
+                    <th class="py-3.5 px-4 font-semibold">Order Total</th>
+                    <th class="py-3.5 px-4 font-semibold">Buyer Savings</th>
+                    <th class="py-3.5 px-4 font-semibold">Status</th>
+                    <th class="py-3.5 px-5 text-right font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/[0.06]">
+                  ${requests.map(req => {
+                    const hotel = App.db.businesses.find(b => b.id === req.hotelBizId);
+                    const rec = App.db.businesses.find(b => b.id === req.recipientBizId);
+                    const orderTotal = Math.round(req.requestedQty * req.askingPricePerUnit);
+                    const savedTotal = Math.round(req.requestedQty * Math.max(0, req.originalCostPerUnit - req.askingPricePerUnit));
+                    const photoUrl = Utils.resolvePhoto(req.itemName, req.category, req.imageUrl);
+
+                    return `
+                      <tr class="hover:bg-[#F8F7F4] transition">
+                        <td class="py-4 px-5">
+                          <div class="flex items-center space-x-3.5">
+                            <img src="${photoUrl}" onerror="this.src=Utils.fallbackImgDataUri('${Utils.escape(req.itemName)}')" class="w-12 h-12 rounded-xl object-cover border border-black/10 shrink-0" />
+                            <div>
+                              <div class="font-bold text-ink-950 text-sm">${Utils.escape(req.itemName)}</div>
+                              <div class="font-mono text-[11px] text-ink-500">${req.id} • ${req.dispatchCode} • Pickup: ${req.pickupTimeSlot}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-4 px-4">
+                          <div class="font-bold text-ink-950">${Utils.escape(hotel ? hotel.name : '')}</div>
+                          <div class="text-ink-500">&rarr; ${Utils.escape(rec ? rec.name : '')}</div>
+                        </td>
+                        <td class="py-4 px-4 font-mono font-bold text-sm text-ink-950 whitespace-nowrap">${req.requestedQty} ${req.unit}</td>
+                        <td class="py-4 px-4 font-mono whitespace-nowrap">
+                          <div class="font-bold text-ink-950">${Utils.formatINR(orderTotal)}</div>
+                          <div class="text-[11px] text-ink-500">@ ₹${req.askingPricePerUnit}/${req.unit}</div>
+                        </td>
+                        <td class="py-4 px-4 font-mono whitespace-nowrap">
+                          <span class="px-2.5 py-1 rounded-full bg-sage-100 text-sage-900 font-bold text-[11px]">
+                            Saved ${Utils.formatINR(savedTotal)}
+                          </span>
+                        </td>
+                        <td class="py-4 px-4 whitespace-nowrap">${UI.txStatusBadge(req.status)}</td>
+                        <td class="py-4 px-5 text-right whitespace-nowrap space-x-1.5">
+                          ${req.status === 'PENDING' ? `
+                            <button onclick="App.updateRequestStatus('${req.id}', 'REJECTED')" class="px-3 py-1.5 rounded-xl border border-black/15 text-ink-700 hover:bg-black/5 font-semibold">Decline</button>
+                            <button onclick="App.updateRequestStatus('${req.id}', 'ACCEPTED')" class="px-3.5 py-1.5 rounded-xl bg-pine-900 text-white font-semibold">Approve</button>
+                          ` : req.status === 'ACCEPTED' ? `
+                            <button onclick="App.updateRequestStatus('${req.id}', 'READY_FOR_COLLECTION')" class="px-3.5 py-1.5 rounded-xl bg-pine-900 text-white font-semibold">Stage at Bay</button>
+                          ` : req.status === 'READY_FOR_COLLECTION' || req.status === 'IN_TRANSIT' ? `
+                            <button onclick="App.updateRequestStatus('${req.id}', 'COMPLETED')" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-semibold">Confirm Handover</button>
+                          ` : `
+                            <span class="font-mono text-[11px] text-ink-500">Settled</span>
+                          `}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      // NETWORK & GOVERNANCE
+      renderAdminPage() {
+        return `
+          <div class="space-y-6">
+            <div class="reveal-on-scroll">
+              <span class="font-mono text-xs uppercase tracking-widest text-emerald-800 font-semibold">Verified Hospitality Network</span>
+              <h1 class="font-serif text-3xl sm:text-4xl text-ink-950 mt-1">Registered Hotels &amp; Recipient Kitchens</h1>
+            </div>
+
+            <div class="reveal-on-scroll bg-white border border-black/[0.08] rounded-3xl shadow-sm overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs min-w-[720px]">
+                <thead class="bg-[#F4F2EE] text-ink-500 border-b border-black/[0.08] text-[11px] uppercase">
+                  <tr>
+                    <th class="py-3.5 px-5">Business</th>
+                    <th class="py-3.5 px-4">Type</th>
+                    <th class="py-3.5 px-4">District</th>
+                    <th class="py-3.5 px-4">Lead Contact</th>
+                    <th class="py-3.5 px-5 text-right">Logistics &amp; Cold-Chain</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-black/[0.06]">
+                  ${App.db.businesses.map(b => `
+                    <tr>
+                      <td class="py-4 px-5 font-bold text-ink-950">${Utils.escape(b.name)}</td>
+                      <td class="py-4 px-4 font-mono">${b.type}</td>
+                      <td class="py-4 px-4">${Utils.escape(b.city)}</td>
+                      <td class="py-4 px-4">${Utils.escape(b.contactPerson)} (${b.phone})</td>
+                      <td class="py-4 px-5 text-right font-mono text-sage-800">${Utils.escape(b.collectionPref)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
